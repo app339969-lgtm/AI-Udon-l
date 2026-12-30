@@ -38,8 +38,9 @@ C:\Ai-udon l\
 │   ├── P04_PERFORMANCE_EVIDENCE.md      # หลักฐานสถาปัตยกรรมความเร็ว (3.5.6)
 │   ├── P04_QUICK_GUIDE.md               # คู่มือ 1 หน้าสำหรับคณะกรรมการ (3.5.5)
 │   ├── P04_PRESENTATION_AND_QA.md       # แผนสไลด์ บทพูด และโพย Q&A (3.5.7–3.5.8)
-│   ├── P04_Presentation_16x9.pdf        # ไฟล์สไลด์นำเสนอ 15 หน้า ขนาด 16:9 (1.37 MB)
-│   └── P04_Infographic_User_Manual.png  # เอกสารอินโฟกราฟิกคู่มือการใช้งานฉบับสมบูรณ์ (PNG 2x DPI)
+│   ├── P04_Presentation_16x9.pdf        # ไฟล์สไลด์นำเสนอ 15 หน้า ขนาด 16:9
+│   ├── P04_Infographic_User_Manual.pdf  # อินโฟกราฟิกคู่มือการใช้งานฉบับสมบูรณ์ (PDF 1 หน้า 16:9 แยกต่างหาก)
+│   └── P04_Infographic_User_Manual.png  # ภาพอินโฟกราฟิกคู่มือการใช้งานความละเอียดสูง (PNG 2x DPI)
 ├── vercel.json                          # ตั้งค่า Deploy Static Directory = public
 ├── run_local.bat / run_local.ps1        # ระบบสำรองออฟไลน์ (http://127.0.0.1:8080)
 └── .gitignore                           # กันไฟล์ >100 MB (P04.csv & data_cleaned/P04.csv)
@@ -50,6 +51,7 @@ C:\Ai-udon l\
 - **แบบออฟไลน์ / ในเครื่อง (Offline Fallback):** ดับเบิลคลิก [`run_local.bat`](./run_local.bat) หรือรัน [`run_local.ps1`](./run_local.ps1) แล้วเปิด `http://127.0.0.1:8080`
 - **แบบออนไลน์:** Deploy โฟลเดอร์ `public` ผ่าน Vercel (`vercel.json` ตั้งค่าไว้พร้อมแล้ว)
 - **บัญชีทดสอบ (แสดงหน้า Login ทุกครั้งที่เปิดหรือรีเฟรชหน้าแรก):** `judge / skill59` (ค่าตั้งต้นคลิกเดียว) หรือ `analyst / skill59` (พร้อมปุ่ม **สลับบัญชี** และ **ออกจากระบบ** มุมขวาบน)
+- **ไฟล์คู่มือและสไลด์แยกต่างหาก (นำปุ่มออกจากหน้าแอปแล้ว):** เปิดคู่มืออินโฟกราฟิก 1 หน้าได้ที่ `/P04_Infographic_User_Manual.pdf` ([reports/P04_Infographic_User_Manual.pdf](./reports/P04_Infographic_User_Manual.pdf)) และสไลด์นำเสนอได้ที่ `/slides` หรือ `/P04_Presentation_16x9.pdf`
 
 ## คำสั่งรันซ้ำครบทุกขั้นตอน (Reproducibility)
 

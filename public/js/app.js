@@ -1880,7 +1880,7 @@ const TAB_LABELS = {
   eda: '2. เจาะสถิติและการกระจาย (EDA)',
   explorer: '3. ค้นหารายตัวและโหลด CSV',
   quality: '4. ความถูกต้องและคำอธิบาย 15 คอลัมน์',
-  guide: '5. คู่มือภาพและทดสอบระบบ',
+  guide: '5. ทดสอบความเร็วและสถานะระบบ',
 };
 
 const TAB_SHORT = {
@@ -1888,7 +1888,7 @@ const TAB_SHORT = {
   eda: 'สถิติ EDA',
   explorer: 'ค้นหารายตัว',
   quality: 'ความถูกต้องข้อมูล',
-  guide: 'คู่มือภาพ & ความเร็ว',
+  guide: 'ทดสอบระบบ',
 };
 
 function switchTab(tabName, fromHistory = false) {
@@ -2103,7 +2103,6 @@ function wireEvents() {
   });
 
   document.getElementById('goToExplorerBtn')?.addEventListener('click', () => switchTab('explorer'));
-  document.getElementById('openInfographicBtn')?.addEventListener('click', () => switchTab('guide'));
   document.getElementById('navHomeBtn')?.addEventListener('click', () => switchTab('overview'));
   document.getElementById('navBackBtn')?.addEventListener('click', () => {
     const prev = state.tabHistory.pop() || 'overview';

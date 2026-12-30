@@ -35,15 +35,6 @@
         </span>
         <button type="button" class="btn btn-outline btn-sm" id="openAccountModalBtn">สลับบัญชี</button>
         <button type="button" class="btn btn-outline btn-sm" id="logoutBtn" hidden>ออกจากระบบ</button>
-        <a class="btn btn-outline btn-sm" href="slides.html">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          สไลด์ (Day 2)
-        </a>
-        <a class="btn btn-outline btn-sm" href="P04_Presentation_16x9.pdf" download="P04_Presentation_16x9.pdf">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          โหลด PDF
-        </a>
-        <button type="button" class="btn btn-outline btn-sm" id="openInfographicBtn">อินโฟกราฟิก</button>
         <button type="button" class="btn btn-primary btn-sm" id="printPageBtn">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
           พิมพ์
@@ -71,7 +62,7 @@
         </button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="guide" type="button">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          5. คู่มือภาพและทดสอบระบบ
+          5. ทดสอบความเร็วและสถานะระบบ
         </button>
       </div>
     </nav>
@@ -704,202 +695,14 @@
       </article>
     </section>
 
-    <!-- ==================== TAB 5: INFOGRAPHIC USER MANUAL & BENCHMARK ==================== -->
+    <!-- ==================== TAB 5: SYSTEM BENCHMARK & STATE SIMULATOR ==================== -->
     <section class="tab-panel" id="tab-guide" role="tabpanel" hidden>
       <div class="section-header">
         <div>
-          <h2 class="section-title">อินโฟกราฟิกคู่มือการใช้งาน และคอนโซลทดสอบมาตรฐานระบบ</h2>
-          <p class="section-sub">รองรับเกณฑ์ 3.2.1.5(2) (Infographic User Manual), 3.5.4 (UX &amp; Error States), 3.5.5 (ใช้งานจริง &amp; สำรองออฟไลน์) และ 3.5.6 (ความเร็ว A ≤ 3s / B ≤ 1s)</p>
-        </div>
-        <div class="toolbar-right no-print">
-          <a class="btn btn-primary btn-sm" href="P04_Infographic_User_Manual.png" download="P04_Infographic_User_Manual.png">ดาวน์โหลดภาพอินโฟกราฟิก (PNG)</a>
-          <a class="btn btn-outline btn-sm" href="P04_Presentation_16x9.pdf" download="P04_Presentation_16x9.pdf">ดาวน์โหลดสไลด์ PDF (15 หน้า)</a>
+          <h2 class="section-title">ทดสอบประสิทธิภาพระบบ และจำลองสถานะ Loading / Empty / Error</h2>
+          <p class="section-sub">รองรับเกณฑ์ 3.5.4.2 (สถานะระบบและการกู้คืน) และ 3.5.6 (ความเร็วโหลดหน้าแรก A ≤ 3,000 ms · ตอบสนองตัวกรอง B ≤ 1,000 ms)</p>
         </div>
       </div>
-
-      <!-- Bespoke Visual SVG Infographic User Manual (Rubric 3.2.1.5(2) & 3.5.5) -->
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3 class="card-title">เอกสารอินโฟกราฟิกคู่มือการใช้งานระบบ (Infographic User Manual)</h3>
-            <p class="card-sub">สรุปแนวคิดการวิเคราะห์ 5 ขั้นตอนใช้งานสำหรับผู้ใช้ทั่วไป และระบบสำรองออฟไลน์ 100% ในหน้าเดียว</p>
-          </div>
-          <span class="badge badge-pass">เกณฑ์ 3.2.1.5(2) &amp; 3.5.5 ครบ 100%</span>
-        </div>
-
-        <div class="infographic-frame">
-          <svg id="infographicPosterSvg" class="infographic-svg" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="อินโฟกราฟิกคู่มือการใช้งานระบบวิเคราะห์ข้อร้องเรียน CFPB P04">
-            <defs>
-              <linearGradient id="igHeader" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#1d4ed8"/>
-                <stop offset="55%" stop-color="#2563eb"/>
-                <stop offset="100%" stop-color="#059669"/>
-              </linearGradient>
-              <linearGradient id="igBg" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f8fbff"/>
-                <stop offset="100%" stop-color="#ffffff"/>
-              </linearGradient>
-            </defs>
-            <rect width="1280" height="720" rx="16" fill="url(#igBg)"/>
-            <!-- Top Header Banner -->
-            <rect x="24" y="20" width="1232" height="106" rx="16" fill="url(#igHeader)"/>
-            <rect x="44" y="38" width="68" height="68" rx="16" fill="#ffffff" fill-opacity="0.18"/>
-            <text x="78" y="83" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="32" font-weight="800">59</text>
-            <text x="132" y="60" fill="#dbeafe" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="15.5" font-weight="700">อินโฟกราฟิกคู่มือใช้งานง่าย (INFOGRAPHIC USER MANUAL) · รายการที่ 59 (ปวช.)</text>
-            <text x="132" y="94" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="27" font-weight="800">คู่มือดูข้อมูลร้องเรียน CFPB P04 (19.99 ล้านเรื่อง) ใน 5 ขั้นตอน</text>
-            <rect x="1028" y="44" width="208" height="56" rx="28" fill="#ffffff" fill-opacity="0.18"/>
-            <text x="1132" y="68" text-anchor="middle" fill="#ecfdf5" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14" font-weight="700">บัญชีทดสอบ (คลิกเดียวเข้าเว็บ)</text>
-            <text x="1132" y="91" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="800">judge / skill59</text>
-
-            <!-- Data Integrity Summary Strip -->
-            <rect x="24" y="140" width="295" height="88" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
-            <rect x="24" y="140" width="295" height="5" rx="2.5" fill="#2563eb"/>
-            <text x="40" y="167" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5" font-weight="700">1. ข้อมูลครบไม่ตัดแถวทิ้ง</text>
-            <text x="40" y="198" fill="#0f172a" font-family="JetBrains Mono, Segoe UI, sans-serif" font-size="25" font-weight="800">19,988,450 แถว</text>
-            <text x="40" y="219" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13.5">6.07 GB · 15 คอลัมน์ · ตกหล่น 0</text>
-
-            <rect x="336" y="140" width="295" height="88" rx="12" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
-            <rect x="336" y="140" width="295" height="5" rx="2.5" fill="#059669"/>
-            <text x="352" y="167" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5" font-weight="700">2. ตรวจซ้ำ 2 รอบตรงกัน 100%</text>
-            <text x="352" y="198" fill="#059669" font-family="JetBrains Mono, Segoe UI, sans-serif" font-size="24" font-weight="800">0 Drift · ID ไม่ซ้ำ</text>
-            <text x="352" y="219" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13.5">คงข้อมูลว่าง &amp; ติดธง -1 วันครบ</text>
-
-            <rect x="648" y="140" width="295" height="88" rx="12" fill="#ffffff" stroke="#fde68a" stroke-width="1.5"/>
-            <rect x="648" y="140" width="295" height="5" rx="2.5" fill="#d97706"/>
-            <text x="664" y="167" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5" font-weight="700">3. ย่อไฟล์คำนวณไวระดับเสี้ยววิ</text>
-            <text x="664" y="198" fill="#b45309" font-family="JetBrains Mono, Segoe UI, sans-serif" font-size="24" font-weight="800">6.07 GB → 640 KB</text>
-            <text x="664" y="219" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13.5">โหลด ~0.4 วิ (≤3s) · กรอง ~0.05 วิ</text>
-
-            <rect x="960" y="140" width="296" height="88" rx="12" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>
-            <rect x="960" y="140" width="296" height="5" rx="2.5" fill="#4f46e5"/>
-            <text x="976" y="167" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5" font-weight="700">4. เปิดได้ทั้งออนไลน์และออฟไลน์</text>
-            <text x="976" y="198" fill="#3730a3" font-family="JetBrains Mono, Segoe UI, sans-serif" font-size="18.5" font-weight="800">Vercel + run_local.bat</text>
-            <text x="976" y="219" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13.5">มีตัวกราฟในเครื่อง ไม่ต่อเน็ตก็ใช้ได้</text>
-
-            <!-- Section Heading: 5-Step Flow -->
-            <text x="24" y="261" fill="#0f172a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="19.5" font-weight="800">5 ขั้นตอนการใช้งานสำหรับทุกคน (เปิดดูภาพรวม → กดกรอง → ดูสถิติ → โหลดข้อมูล → เปิดสไลด์)</text>
-
-            <!-- Step 1 -->
-            <rect x="24" y="276" width="232" height="236" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-            <circle cx="54" cy="309" r="18" fill="#2563eb"/>
-            <text x="54" y="315" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17" font-weight="800">1</text>
-            <text x="80" y="315" fill="#1e3a8a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17.5" font-weight="800">เปิดดูภาพรวม</text>
-            <text x="38" y="350" fill="#0f172a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5" font-weight="700">เห็นตัวเลขสำคัญทันที:</text>
-            <text x="38" y="376" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• ยอดรวม 19.99 ล้านเรื่อง</text>
-            <text x="38" y="401" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• ตอบทันเวลา 99.41%</text>
-            <text x="38" y="426" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• กลุ่มบริการและบริษัทเด่น</text>
-            <rect x="36" y="452" width="208" height="46" rx="8" fill="#eff6ff"/>
-            <text x="140" y="473" text-anchor="middle" fill="#1d4ed8" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">มีกล่องสรุป "พบอะไร–ทำอะไรต่อ"</text>
-            <text x="140" y="491" text-anchor="middle" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">ใต้กราฟทุกใบ อ่านเข้าใจง่าย</text>
-
-            <path d="M 260 394 L 274 394" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
-
-            <!-- Step 2 -->
-            <rect x="278" y="276" width="232" height="236" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-            <circle cx="308" cy="309" r="18" fill="#2563eb"/>
-            <text x="308" y="315" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17" font-weight="800">2</text>
-            <text x="334" y="315" fill="#1e3a8a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17.5" font-weight="800">กรองใน 1–3 คลิก</text>
-            <text x="292" y="350" fill="#0f172a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5" font-weight="700">เลือกดูคำถามยอดฮิต:</text>
-            <text x="292" y="376" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• กดดูกลุ่มเครดิต (71%)</text>
-            <text x="292" y="401" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• กดดูเคสตอบช้า (117K)</text>
-            <text x="292" y="426" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• กดที่แท่งกราฟเพื่อกรอง</text>
-            <rect x="290" y="452" width="208" height="46" rx="8" fill="#eff6ff"/>
-            <text x="394" y="473" text-anchor="middle" fill="#1d4ed8" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">เปลี่ยนทั้งเว็บในเสี้ยววินาที</text>
-            <text x="394" y="491" text-anchor="middle" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">กด "ล้างตัวกรอง" คืนค่าได้ทันที</text>
-
-            <path d="M 514 394 L 528 394" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
-
-            <!-- Step 3 -->
-            <rect x="532" y="276" width="232" height="236" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-            <circle cx="562" cy="309" r="18" fill="#059669"/>
-            <text x="562" y="315" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17" font-weight="800">3</text>
-            <text x="588" y="315" fill="#065f46" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17.5" font-weight="800">เจาะสถิติ (แท็บ 2)</text>
-            <text x="546" y="350" fill="#0f172a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5" font-weight="700">ครบทุกกราฟวิเคราะห์ลึก:</text>
-            <text x="546" y="376" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• การกระจาย (Histogram/Box)</text>
-            <text x="546" y="401" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• เทียบตอบทันเวลาแยกกลุ่ม</text>
-            <text x="546" y="426" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• ความสัมพันธ์ &amp; ข้อมูลว่าง</text>
-            <rect x="544" y="452" width="208" height="46" rx="8" fill="#ecfdf5"/>
-            <text x="648" y="473" text-anchor="middle" fill="#065f46" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">สลับสเกล Log / ปกติ ได้</text>
-            <text x="648" y="491" text-anchor="middle" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">พร้อมคำแปลศัพท์สถิติเข้าใจง่าย</text>
-
-            <path d="M 768 394 L 782 394" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
-
-            <!-- Step 4 -->
-            <rect x="786" y="276" width="232" height="236" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-            <circle cx="816" cy="309" r="18" fill="#059669"/>
-            <text x="816" y="315" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17" font-weight="800">4</text>
-            <text x="842" y="315" fill="#065f46" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17.5" font-weight="800">ค้นหา &amp; โหลดไฟล์</text>
-            <text x="800" y="350" fill="#0f172a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5" font-weight="700">แท็บ 3 ค้นหา &amp; แท็บ 4 ตรวจ:</text>
-            <text x="800" y="376" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• ค้นหา สินค้า / บริษัท / รัฐ</text>
-            <text x="800" y="401" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• เปิดดูตัวอย่างจริง 1,000 แถว</text>
-            <text x="800" y="426" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• เช็กตารางกระทบยอด 0 Drift</text>
-            <rect x="798" y="452" width="208" height="46" rx="8" fill="#ecfdf5"/>
-            <text x="902" y="473" text-anchor="middle" fill="#065f46" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">ส่งออกไฟล์ CSV (UTF-8)</text>
-            <text x="902" y="491" text-anchor="middle" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">เปิดใน Excel ภาษาไทยไม่เพี้ยน</text>
-
-            <path d="M 1022 394 L 1036 394" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
-
-            <!-- Step 5 -->
-            <rect x="1040" y="276" width="216" height="236" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-            <circle cx="1070" cy="309" r="18" fill="#4f46e5"/>
-            <text x="1070" y="315" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17" font-weight="800">5</text>
-            <text x="1096" y="315" fill="#312e81" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17.5" font-weight="800">ทดสอบ &amp; สไลด์</text>
-            <text x="1054" y="350" fill="#0f172a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5" font-weight="700">แท็บ 5 &amp; สไลด์ 16:9:</text>
-            <text x="1054" y="376" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• กดทดสอบความเร็ว 3 รอบ</text>
-            <text x="1054" y="401" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• ทดลองสถานะ Error/Empty</text>
-            <text x="1054" y="426" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14">• เปิดสไลด์ / โหลด PDF 15 หน้า</text>
-            <rect x="1052" y="452" width="192" height="46" rx="8" fill="#eef2ff"/>
-            <text x="1148" y="473" text-anchor="middle" fill="#3730a3" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">มีแถบนำทาง + ย้อนกลับ</text>
-            <text x="1148" y="491" text-anchor="middle" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">สลับดูครบทุกหน้าไม่หลงทาง</text>
-
-            <!-- Bottom Interpretation & Limitations Box -->
-            <rect x="24" y="530" width="760" height="154" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
-            <text x="42" y="560" fill="#1e3a8a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17" font-weight="800">สรุปวิธีอ่านตัวเลขให้เข้าใจตรงกัน (ไม่สรุปเกินหลักฐาน)</text>
-            <text x="42" y="589" fill="#0f172a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5">• ใช้ค่ากลาง (Median = 0 วัน) และ P95 (1 วัน) แทนค่าเฉลี่ยเดี่ยว เพราะ 94.22% ส่งต่อจบในวันเดียว</text>
-            <text x="42" y="616" fill="#0f172a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5">• ต้องดูอัตราตอบทันเวลาแยกกลุ่ม: กลุ่มทวงถามหนี้ได้ 96.48% ขณะที่กลุ่มเครดิตสูงถึง 99.90%</text>
-            <text x="42" y="643" fill="#0f172a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5">• ข้อจำกัดข้อมูล: ไม่มีคำบรรยายคำร้อง (Narrative), Tags ว่าง 95.73% และปี 2026 ตัดยอดวันที่ 19 ธ.ค.</text>
-            <text x="42" y="670" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13.5" font-weight="700">จำง่าย: ค่ากลาง = ตัวตรงกลางไม่โดนเลขสูงดึง · P95 = 95% ของทั้งหมดไม่เกินนี้ · 0 Drift = ข้อมูลครบไม่หาย</text>
-
-            <rect x="802" y="530" width="454" height="154" rx="14" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
-            <text x="820" y="560" fill="#92400e" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="17" font-weight="800">ทางเข้าใช้งาน (ออนไลน์ + สำรองออฟไลน์)</text>
-            <text x="820" y="590" fill="#78350f" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5" font-weight="700">1. ออนไลน์: https://ai-udon-l.vercel.app/</text>
-            <text x="820" y="617" fill="#78350f" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5">2. ไม่มีเน็ต: ดับเบิลคลิก run_local.bat ในเครื่อง</text>
-            <text x="820" y="644" fill="#78350f" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14.5">3. เข้าเว็บที่ http://127.0.0.1:8080 (ทำงานครบ)</text>
-            <text x="820" y="670" fill="#92400e" font-family="JetBrains Mono, Segoe UI, sans-serif" font-size="13.5" font-weight="700">บัญชีรอง: analyst / skill59 · สลับได้ที่มุมขวาบน</text>
-
-            <text x="24" y="706" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13">ที่มา: CFPB Consumer Complaint Database (P04.csv) · ข้อมูลวันที่ 2011-12-01 ถึง 2026-12-19 · ครบ 19,988,450 แถว (0 Drift)</text>
-            <text x="1256" y="706" text-anchor="end" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">โครงการ AI-Udon-l · รายการที่ 59 (ปวช.)</text>
-          </svg>
-        </div>
-
-        <div class="step-grid">
-          <div class="step-card">
-            <div class="step-num">1</div>
-            <strong>เข้าสู่ระบบใน 1 คลิก</strong>
-            <p>เปิดเว็บหรือกด <code>run_local.bat</code> หน้าล็อกอินจะขึ้นมาทุกครั้ง (กรอก <code>judge / skill59</code> ไว้ให้แล้ว) คลิกเข้าดูภาพรวมได้เลย พร้อมปุ่ม <em>สลับบัญชี / ออกจากระบบ</em> มุมขวาบน</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">2</div>
-            <strong>กดกรองคำถามยอดฮิต</strong>
-            <p>เลือกปุ่มลัดด้านบน (เช่น กลุ่มเครดิต หรือ เคสตอบช้า) หรือเลือกช่วงปี แล้วทุกกราฟและคำสรุปจะอัปเดตให้ทันที</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">3</div>
-            <strong>เช็กสถิติและคุณภาพข้อมูล</strong>
-            <p>ดูกราฟสถิติเชิงลึกในแท็บ 2 และตรวจสอบความถูกต้อง 100% ที่แท็บ 4 พร้อมคำอธิบายทุกคอลัมน์</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">4</div>
-            <strong>ค้นหารายบริษัท &amp; โหลด CSV</strong>
-            <p>ในแท็บ 3 พิมพ์ค้นหาชื่อผลิตภัณฑ์ บริษัท รัฐ หรือดูข้อมูลตัวอย่าง 1,000 แถว แล้วกดส่งออกเป็น CSV เปิดใน Excel ได้เลย</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">5</div>
-            <strong>เปิดสไลด์ &amp; ทดสอบความเร็ว</strong>
-            <p>กดปุ่มทดสอบความเร็ว 3 รอบด้านล่าง หรือกดเปิด <a href="slides.html"><strong>สไลด์นำเสนอ 16:9</strong></a> และดาวน์โหลดเป็น PDF ได้ทันที</p>
-          </div>
-        </div>
-      </article>
 
       <div class="grid-2">
         <article class="card">

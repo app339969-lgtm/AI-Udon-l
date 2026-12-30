@@ -379,12 +379,18 @@ def run_e2e() -> dict:
                     dict_rows = cdp.eval_js("document.querySelectorAll('#dictTableBody tr').length")
                     assert dict_rows == 15, f"Expected 15 dict rows, got {dict_rows}"
 
-                    # Check Guide tab, SVG Infographic, monthly filter sync & in-app benchmark + state simulator
+                    # Confirm Slide & Infographic UI buttons/cards are removed from dashboard web app
+                    has_removed_ui = cdp.eval_js(
+                        "Boolean(document.querySelector('a[href=\"slides.html\"]') || "
+                        "document.querySelector('a[href*=\"Presentation\"]') || "
+                        "document.getElementById('openInfographicBtn') || "
+                        "document.getElementById('infographicPosterSvg') || "
+                        "document.querySelector('a[href*=\"Infographic\"]'))"
+                    )
+                    assert has_removed_ui is False, "Slide or Infographic UI still present in index.html!"
+
+                    # Check Guide tab (now System Benchmark & Error State Simulator), in-app benchmark & state simulator
                     cdp.eval_js("document.querySelector('[data-tab=\"guide\"]').click()")
-                    has_info_svg = cdp.eval_js("Boolean(document.getElementById('infographicPosterSvg'))")
-                    assert has_info_svg, "Missing visual SVG Infographic User Manual on guide tab"
-                    has_info_dl = cdp.eval_js("Boolean(document.querySelector('a[href=\"P04_Infographic_User_Manual.png\"]'))")
-                    assert has_info_dl, "Missing Infographic PNG download button"
                     bm = cdp.eval_js("window.__runBenchmark()")
                     cdp.eval_js("document.getElementById('simErrorBtn').click()")
                     sim_ok = cdp.eval_js("document.getElementById('statePreviewBox').textContent.includes('ลองใหม่')")
@@ -406,8 +412,6 @@ def run_e2e() -> dict:
                     overflow_1920 = cdp.eval_js("document.documentElement.scrollWidth > window.innerWidth")
                     assert not overflow_1366, "Horizontal overflow detected at 1366x768"
                     assert not overflow_1920, "Horizontal overflow detected at 1920x1080"
-                    pdf_btn_idx = cdp.eval_js("Boolean(document.querySelector('a[href=\"P04_Presentation_16x9.pdf\"]'))")
-                    assert pdf_btn_idx, "Missing PDF download button on index.html"
             finally:
                 cdp.close()
 
@@ -438,6 +442,11 @@ def run_e2e() -> dict:
             assert pdf_resp.status == 200
             pdf_head = pdf_resp.read(8)
             assert pdf_head.startswith(b"%PDF-"), "Served file is not valid PDF"
+
+        with urllib.request.urlopen(f"{base_url}/P04_Infographic_User_Manual.pdf", timeout=5) as info_pdf_resp:
+            assert info_pdf_resp.status == 200
+            info_pdf_head = info_pdf_resp.read(8)
+            assert info_pdf_head.startswith(b"%PDF-"), "Served infographic PDF is not valid PDF"
 
         with urllib.request.urlopen(f"{base_url}/P04_Infographic_User_Manual.png", timeout=5) as png_resp:
             assert png_resp.status == 200

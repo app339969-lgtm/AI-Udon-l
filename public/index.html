@@ -13,7 +13,7 @@
   <script src="vendor/echarts.min.js" defer></script>
   <script src="js/app.js" type="module" defer></script>
 </head>
-<body>
+<body class="auth-locked">
   <!-- Compact Executive Aurora Header & Navigation -->
   <header class="topbar">
     <div class="container topbar-inner">
@@ -34,6 +34,7 @@
           บัญชี: คณะกรรมการตัดสิน (judge)
         </span>
         <button type="button" class="btn btn-outline btn-sm" id="openAccountModalBtn">สลับบัญชี</button>
+        <button type="button" class="btn btn-outline btn-sm" id="logoutBtn" hidden>ออกจากระบบ</button>
         <a class="btn btn-outline btn-sm" href="slides.html">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           สไลด์ (Day 2)
@@ -747,7 +748,7 @@
             <text x="132" y="60" fill="#dbeafe" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="15.5" font-weight="700">อินโฟกราฟิกคู่มือใช้งานง่าย (INFOGRAPHIC USER MANUAL) · รายการที่ 59 (ปวช.)</text>
             <text x="132" y="94" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="27" font-weight="800">คู่มือดูข้อมูลร้องเรียน CFPB P04 (19.99 ล้านเรื่อง) ใน 5 ขั้นตอน</text>
             <rect x="1028" y="44" width="208" height="56" rx="28" fill="#ffffff" fill-opacity="0.18"/>
-            <text x="1132" y="68" text-anchor="middle" fill="#ecfdf5" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14" font-weight="700">บัญชีทดสอบ (ไม่ต้องล็อกอิน)</text>
+            <text x="1132" y="68" text-anchor="middle" fill="#ecfdf5" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14" font-weight="700">บัญชีทดสอบ (คลิกเดียวเข้าเว็บ)</text>
             <text x="1132" y="91" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="800">judge / skill59</text>
 
             <!-- Data Integrity Summary Strip -->
@@ -874,8 +875,8 @@
         <div class="step-grid">
           <div class="step-card">
             <div class="step-num">1</div>
-            <strong>เปิดดูภาพรวมได้เลย</strong>
-            <p>เข้าลิงก์เว็บหรือกด <code>run_local.bat</code> หน้าภาพรวมจะโชว์ตัวเลขสำคัญทันที ไม่ติดหน้าล็อกอิน (สลับสิทธิ์ได้ที่ <em>สลับบัญชี</em>)</p>
+            <strong>เข้าสู่ระบบใน 1 คลิก</strong>
+            <p>เปิดเว็บหรือกด <code>run_local.bat</code> หน้าล็อกอินจะขึ้นมาทุกครั้ง (กรอก <code>judge / skill59</code> ไว้ให้แล้ว) คลิกเข้าดูภาพรวมได้เลย พร้อมปุ่ม <em>สลับบัญชี / ออกจากระบบ</em> มุมขวาบน</p>
           </div>
           <div class="step-card">
             <div class="step-num">2</div>
@@ -991,39 +992,51 @@
     </section>
   </main>
 
-  <!-- Optional Judge Account Switcher Modal -->
-  <div id="accountModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" hidden>
+  <!-- Mandatory Executive Aurora Login Portal (Every Load/Refresh) & Account Switcher -->
+  <div id="accountModal" class="modal-backdrop is-login-gate" data-mode="gate" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="modal-card">
-      <div class="toolbar" style="margin-bottom: 10px;">
-        <h3 id="accountModalTitle" style="margin:0; font-size:1.05rem;">สลับบัญชีทดสอบระบบ (Criterion 3.5.5)</h3>
-        <button type="button" class="btn-ghost" id="closeAccountModalBtn">ปิด</button>
+      <div class="login-brand-head">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="brand-badge" aria-hidden="true">59</div>
+          <div>
+            <div class="brand-eyebrow" style="font-size:0.82rem;">รายการที่ 59 (ปวช.) · ยืนยันผู้ใช้งาน</div>
+            <h3 id="accountModalTitle" style="margin:2px 0 0; font-size:1.22rem; font-weight:800; color:var(--text-primary);">เข้าสู่ระบบแดชบอร์ด CFPB P04</h3>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" id="closeAccountModalBtn" hidden>ปิด</button>
       </div>
-      <p style="font-size:0.95rem; color:var(--text-secondary); margin:0 0 12px;">
-        แดชบอร์ดเปิดให้ตรวจดูผลทันทีเพื่อให้โหลดหน้าแรก ≤ 3 วินาที และสามารถสลับบทบาทด้วยบัญชีทดสอบมาตรฐานได้ด้านล่าง:
+
+      <p id="accountModalDesc" style="font-size:0.95rem; color:var(--text-secondary); margin:0 0 12px;">
+        ระบบวิเคราะห์ข้อร้องเรียน 19,988,450 แถว (0 Drift) — กรุณาเข้าสู่ระบบก่อนใช้งาน (โหลดข้อมูลเตรียมพร้อมไว้เบื้องหลังเพื่อเปิดดูทันทีใน 1 คลิก):
       </p>
 
-      <div class="callout callout-info" style="margin-bottom: 12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <div id="loginPreloadStatus" class="login-preload-bar">
+        <span class="status-dot" style="background:#d97706; box-shadow:0 0 0 3px rgba(217,119,6,0.2);"></span>
+        <span>กำลังเตรียมฐานข้อมูล 19,988,450 แถวเบื้องหลัง...</span>
+      </div>
+
+      <div class="callout callout-info" style="margin-bottom: 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <span><strong>กรรมการตัดสิน:</strong> <code>judge</code> / <code>skill59</code></span>
-          <button type="button" class="chip-btn" data-fill-account="judge">กรอกบัญชีนี้</button>
+          <button type="button" class="chip-btn" data-fill-account="judge">เลือกบัญชีนี้</button>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <span><strong>นักวิเคราะห์ข้อมูล:</strong> <code>analyst</code> / <code>skill59</code></span>
-          <button type="button" class="chip-btn" data-fill-account="analyst">กรอกบัญชีนี้</button>
+          <button type="button" class="chip-btn" data-fill-account="analyst">เลือกบัญชีนี้</button>
         </div>
       </div>
 
       <form id="accountForm">
         <div class="field-group" style="margin-bottom: 10px;">
           <label class="field-label" for="modalUser">ชื่อผู้ใช้งาน (Username)</label>
-          <input id="modalUser" class="input" type="text" value="judge" required />
+          <input id="modalUser" class="input" type="text" value="judge" autocomplete="username" required />
         </div>
-        <div class="field-group" style="margin-bottom: 10px;">
+        <div class="field-group" style="margin-bottom: 12px;">
           <label class="field-label" for="modalPass">รหัสผ่าน (Password)</label>
-          <input id="modalPass" class="input" type="password" value="skill59" required />
+          <input id="modalPass" class="input" type="password" value="skill59" autocomplete="current-password" required />
         </div>
-        <div id="modalLoginError" class="callout callout-danger" style="margin-bottom:10px; padding:8px 10px;" hidden></div>
-        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">ยืนยันสลับบทบาท</button>
+        <div id="modalLoginError" class="callout callout-danger" style="margin-bottom:12px; padding:9px 12px;" hidden></div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%; justify-content:center; height:42px; font-size:1rem;">เข้าสู่ระบบเพื่อดูแดชบอร์ด →</button>
       </form>
     </div>
   </div>

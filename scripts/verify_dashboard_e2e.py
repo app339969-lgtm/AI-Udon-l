@@ -281,6 +281,39 @@ def run_e2e() -> dict:
                             if st >= 400 and not u.endswith("favicon.ico"):
                                 failed_requests.append(f"{st} {u}")
 
+                    # Verify mandatory Login Gate on fresh load (every load/refresh) + Background Preload Ready
+                    assert cdp.eval_js("document.body.classList.contains('auth-locked')") is True, "Fresh load did not enforce auth-locked"
+                    assert cdp.eval_js("document.getElementById('accountModal').hidden") is False, "Login modal hidden on fresh load"
+                    assert cdp.eval_js("document.getElementById('closeAccountModalBtn').hidden") is True, "Gate close button should be hidden"
+                    assert cdp.eval_js("document.getElementById('mainContainer').inert") is True, "Background should be inert until login"
+                    assert cdp.eval_js("document.getElementById('loginPreloadStatus').classList.contains('is-ready')") is True, "Preload status not ready"
+
+                    # Invalid password must keep gate locked and show Thai error
+                    cdp.eval_js("document.getElementById('modalPass').value='wrongpass'; document.getElementById('loginSubmitBtn').click();")
+                    assert cdp.eval_js("document.getElementById('modalLoginError').hidden") is False, "Expected login error on wrong password"
+                    assert cdp.eval_js("document.body.classList.contains('auth-locked')") is True, "Wrong password unlocked dashboard!"
+
+                    # Test 1-click analyst fill + submit, then Logout, then Reload -> Login Gate must return!
+                    cdp.eval_js("document.querySelector('[data-fill-account=\"analyst\"]').click(); document.getElementById('loginSubmitBtn').click();")
+                    assert cdp.eval_js("document.body.classList.contains('auth-locked')") is False, "Valid analyst login failed"
+                    assert cdp.eval_js("document.getElementById('activeRolePill').textContent.includes('analyst')") is True
+                    assert cdp.eval_js("document.getElementById('logoutBtn').hidden") is False
+
+                    # Logout returns strictly to Login Gate
+                    cdp.eval_js("document.getElementById('logoutBtn').click()")
+                    assert cdp.eval_js("document.body.classList.contains('auth-locked')") is True, "Logout did not re-lock screen"
+                    assert cdp.eval_js("document.getElementById('mainContainer').inert") is True
+
+                    # Full page reload must ALWAYS show Login Gate again (no sessionStorage skip)
+                    cdp.call("Page.reload", {"ignoreCache": True})
+                    wait_until(cdp, "window.__dashboardReady === true", timeout=15.0)
+                    assert cdp.eval_js("document.body.classList.contains('auth-locked')") is True, "Reload did not force Login Gate!"
+
+                    # Re-login as default judge (pre-filled 1-click submit) to run dashboard benchmarks & checks
+                    cdp.eval_js("document.getElementById('loginSubmitBtn').click()")
+                    assert cdp.eval_js("document.body.classList.contains('auth-locked')") is False
+                    assert cdp.eval_js("document.getElementById('mainContainer').inert") is False
+
                     # Verify KPI exact values
                     kpi_total = cdp.eval_js("document.getElementById('kpiTotalComplaints').textContent")
                     kpi_timely = cdp.eval_js("document.getElementById('kpiTimelyPct').textContent")

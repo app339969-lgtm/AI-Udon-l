@@ -11,9 +11,9 @@
 1. **Pre-Aggregated Exact Cubes (Offline Streaming Pipeline):**
    - สคริปต์ [`scripts/build_p04_cubes.py`](../scripts/build_p04_cubes.py) อ่านข้อมูลทั้ง `19,988,450` แถวแบบ Streaming (ใช้ RAM < 200 MB, ใช้เวลาสร้าง 141.78 วินาที) แล้วยุบรวมเป็น Exact Cubes ขนาดกะทัดรัดเพียง **`640,393` bytes (`640 KB`)** ใน [`public/data/p04_cubes.json`](../public/data/p04_cubes.json)
    - เก็บสถิติครบทั้ง `n`, `sum`, `sum_of_squares`, `min`, `max`, `neg_cnt`, `gt30_cnt`, `z_out_cnt`, และ `14` Histogram Bin Counts โดยยืนยันส่วนต่าง `0 Drift` กับ [`p04_cleaning_audit.json`](./p04_cleaning_audit.json)
-2. **Local Vendored Visualization Engine & Non-Blocking First Paint:**
+2. **Local Vendored Visualization Engine & Parallel Preload Login Gate:**
    - เก็บ Apache ECharts 5 (`1.03 MB`) ไว้ในเครื่องที่ `public/vendor/echarts.min.js` ลดความหน่วง DNS/TLS ภายนอกและรองรับการใช้งานออฟไลน์ 100%
-   - เปิดหน้าภาพรวมและ KPI ทันทีเมื่อโหลดเสร็จ (ไม่มีหน้าต่าง Login บังก่อนโหลดกราฟแรก โดยแยกปุ่มสลับบัญชีทดสอบไว้ที่แถบด้านบน)
+   - แสดงหน้าจอเข้าสู่ระบบ (Mandatory Login Gate) ทันทีตั้งแต่โหลด/รีเฟรชหน้าแรก พร้อมโหลดและคำนวณ Cube รอไว้เบื้องหลัง ทำให้กดเข้าสู่ระบบด้วย `judge / skill59` แล้วเปิดภาพรวมได้ทันทีใน `< 20 ms` โดยยังคงเวลาโหลด `A ≤ 3,000 ms`
 3. **In-Memory Typed Loop & Batch Render:**
    - ตัวกรองทุกตัวคำนวณบน Array ขนาดกะทัดรัด (1,454 แถวใน `core_cube`) ในหน่วยความจำหลักของเบราว์เซอร์ภายในไม่กี่มิลลิวินาที แล้วอัปเดต KPI และกราฟพร้อมกันในรอบเดียว
 

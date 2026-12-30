@@ -55,6 +55,7 @@ const state = {
     timelyIdx: 'ALL',
   },
   role: 'judge',
+  authenticated: false,
   perf: {
     initMs: null,
     lastFilterMs: null,
@@ -2243,13 +2244,108 @@ function wireEvents() {
     });
   });
 
-  // Optional Account Switcher Modal (Criterion 3.5.5)
-  const modal = document.getElementById('accountModal');
-  document.getElementById('openAccountModalBtn').addEventListener('click', () => {
-    modal.hidden = false;
+  // Auth modal wired synchronously in wireAuthEvents() so startup login works from t = 0 ms
+  window.addEventListener('resize', resizeVisibleCharts);
+}
+
+const LOCK_SELECTORS = ['.topbar', '.status-strip', '#globalFilterBar', '#mainContainer', '.site-footer'];
+
+function setBackgroundInert(locked) {
+  LOCK_SELECTORS.forEach((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    el.inert = Boolean(locked);
+    if (locked) el.setAttribute('aria-hidden', 'true');
+    else el.removeAttribute('aria-hidden');
   });
-  document.getElementById('closeAccountModalBtn').addEventListener('click', () => {
+}
+
+function updateActiveRolePill(u) {
+  const pill = document.getElementById('activeRolePill');
+  if (!pill) return;
+  const shieldSvg = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> ';
+  pill.innerHTML = shieldSvg + (u === 'judge' ? 'บัญชี: คณะกรรมการตัดสิน (judge)' : 'บัญชี: นักวิเคราะห์ข้อมูล (analyst)');
+}
+
+function openAuthModal(mode = 'gate') {
+  const modal = document.getElementById('accountModal');
+  const closeBtn = document.getElementById('closeAccountModalBtn');
+  const titleEl = document.getElementById('accountModalTitle');
+  const descEl = document.getElementById('accountModalDesc');
+  const submitBtn = document.getElementById('loginSubmitBtn');
+  const errEl = document.getElementById('modalLoginError');
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (!modal) return;
+
+  modal.dataset.mode = mode;
+  modal.hidden = false;
+  if (errEl) errEl.hidden = true;
+
+  if (mode === 'gate') {
+    state.authenticated = false;
+    document.body.classList.add('auth-locked');
+    setBackgroundInert(true);
+    modal.classList.add('is-login-gate');
+    if (closeBtn) closeBtn.hidden = true;
+    if (logoutBtn) logoutBtn.hidden = true;
+    if (titleEl) titleEl.textContent = 'เข้าสู่ระบบแดชบอร์ด CFPB P04';
+    if (descEl) {
+      descEl.textContent =
+        'ระบบวิเคราะห์ข้อร้องเรียน 19,988,450 แถว (0 Drift) — กรุณาเข้าสู่ระบบก่อนใช้งาน (โหลดข้อมูลเตรียมพร้อมไว้เบื้องหลังเพื่อเปิดดูทันทีใน 1 คลิก):';
+    }
+    if (submitBtn) submitBtn.textContent = 'เข้าสู่ระบบเพื่อดูแดชบอร์ด →';
+  } else {
+    document.body.classList.remove('auth-locked');
+    setBackgroundInert(true);
+    modal.classList.remove('is-login-gate');
+    if (closeBtn) closeBtn.hidden = false;
+    if (titleEl) titleEl.textContent = 'สลับบัญชีใช้งาน (Criterion 3.5.5)';
+    if (descEl) descEl.textContent = 'เลือกหรือกรอกบัญชีทดสอบมาตรฐานเพื่อสลับบทบาทได้ทันที (เข้าดูข้อมูลครบทั้ง 5 แท็บเท่ากัน):';
+    if (submitBtn) submitBtn.textContent = 'ยืนยันสลับบทบาท';
+  }
+  const userInput = document.getElementById('modalUser');
+  if (userInput) requestAnimationFrame(() => userInput.focus());
+}
+
+function unlockDashboardWithRole(u) {
+  state.authenticated = true;
+  state.role = u;
+  updateActiveRolePill(u);
+  document.body.classList.remove('auth-locked');
+  setBackgroundInert(false);
+  const modal = document.getElementById('accountModal');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const errEl = document.getElementById('modalLoginError');
+  if (errEl) errEl.hidden = true;
+  if (modal) {
     modal.hidden = true;
+    modal.classList.remove('is-login-gate');
+  }
+  if (logoutBtn) logoutBtn.hidden = false;
+  requestAnimationFrame(resizeVisibleCharts);
+}
+
+function wireAuthEvents() {
+  document.getElementById('openAccountModalBtn')?.addEventListener('click', () => {
+    openAuthModal('switch');
+  });
+  document.getElementById('logoutBtn')?.addEventListener('click', () => {
+    openAuthModal('gate');
+  });
+  document.getElementById('closeAccountModalBtn')?.addEventListener('click', () => {
+    if (!state.authenticated) return;
+    unlockDashboardWithRole(state.role || 'judge');
+  });
+  document.getElementById('accountModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'accountModal' && state.authenticated) {
+      unlockDashboardWithRole(state.role || 'judge');
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.authenticated) {
+      const modal = document.getElementById('accountModal');
+      if (modal && !modal.hidden) unlockDashboardWithRole(state.role || 'judge');
+    }
   });
   document.querySelectorAll('[data-fill-account]').forEach((b) => {
     b.addEventListener('click', () => {
@@ -2257,27 +2353,18 @@ function wireEvents() {
       document.getElementById('modalPass').value = 'skill59';
     });
   });
-  document.getElementById('accountForm').addEventListener('submit', (e) => {
+  document.getElementById('accountForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const u = document.getElementById('modalUser').value.trim();
     const p = document.getElementById('modalPass').value;
     const errEl = document.getElementById('modalLoginError');
     if ((u === 'judge' || u === 'analyst') && p === 'skill59') {
-      errEl.hidden = true;
-      state.role = u;
-      const pill = document.getElementById('activeRolePill');
-      if (pill) {
-        const shieldSvg = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> ';
-        pill.innerHTML = shieldSvg + (u === 'judge' ? 'บัญชี: คณะกรรมการตัดสิน (judge)' : 'บัญชี: นักวิเคราะห์ข้อมูล (analyst)');
-      }
-      modal.hidden = true;
-    } else {
+      unlockDashboardWithRole(u);
+    } else if (errEl) {
       errEl.hidden = false;
       errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ใช้ judge / skill59 หรือ analyst / skill59)';
     }
   });
-
-  window.addEventListener('resize', resizeVisibleCharts);
 }
 
 function populateFilterDropdowns() {
@@ -2302,6 +2389,10 @@ function populateFilterDropdowns() {
 
 async function init() {
   const navStart = performance.timing ? performance.timing.navigationStart : Date.now();
+  // Enforce mandatory Login Gate & wire auth handlers before async fetch starts
+  wireAuthEvents();
+  openAuthModal('gate');
+
   try {
     const resp = await fetch('data/p04_cubes.json');
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -2313,7 +2404,7 @@ async function init() {
     renderAll(false);
     renderQualityAndDict();
 
-    // Measure true Criterion 3.5.6 A latency (navigation -> KPIs & charts ready)
+    // Measure true Criterion 3.5.6 A latency (navigation -> Cube & charts ready)
     const elapsedA = performance.now
       ? Math.max(1, Math.round(performance.now()))
       : Math.max(1, Date.now() - navStart);
@@ -2324,8 +2415,18 @@ async function init() {
     document.getElementById('bmAStatus').innerHTML = elapsedA <= 3000
       ? '<span class="badge badge-pass">PASS (≤ 3,000 ms)</span>'
       : '<span class="badge badge-danger">เกินเกณฑ์</span>';
+
+    const preloadEl = document.getElementById('loginPreloadStatus');
+    if (preloadEl) {
+      preloadEl.classList.add('is-ready');
+      preloadEl.innerHTML = `<span class="status-dot"></span><span>✓ ฐานข้อมูล 19,988,450 แถวพร้อมเปิดใช้งานทันที (โหลดเบื้องหลัง ${elapsedA} ms)</span>`;
+    }
     window.__dashboardReady = true;
   } catch (err) {
+    const preloadEl = document.getElementById('loginPreloadStatus');
+    if (preloadEl) {
+      preloadEl.innerHTML = `<span style="color:var(--danger);">เกิดข้อผิดพลาดในการเตรียมข้อมูล (${escHtml(err.message)})</span>`;
+    }
     const container = document.getElementById('systemStateContainer');
     container.hidden = false;
     container.innerHTML = `

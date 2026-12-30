@@ -1077,16 +1077,40 @@ th.sortable:hover {
   margin-bottom: 8px;
 }
 
-/* ---------- Modal ---------- */
+/* ---------- Auth Lock Veil & Executive Login Portal ---------- */
+body.auth-locked {
+  overflow: hidden;
+}
+
+body.auth-locked .topbar,
+body.auth-locked .status-strip,
+body.auth-locked .filter-bar,
+body.auth-locked .main-content,
+body.auth-locked .site-footer {
+  filter: blur(11px) saturate(0.92);
+  user-select: none;
+  pointer-events: none;
+  transition: filter 0.22s ease;
+}
+
+/* ---------- Modal & Login Gate ---------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(5px);
   display: grid;
   place-items: center;
   padding: 20px;
   z-index: 100;
+}
+
+.modal-backdrop.is-login-gate {
+  background:
+    radial-gradient(900px 420px at 14% 10%, rgba(37, 99, 235, 0.16), transparent 60%),
+    radial-gradient(840px 380px at 88% 90%, rgba(16, 185, 129, 0.14), transparent 60%),
+    rgba(237, 243, 251, 0.78);
+  backdrop-filter: blur(14px);
 }
 
 .modal-backdrop[hidden] {
@@ -1095,12 +1119,41 @@ th.sortable:hover {
 
 .modal-card {
   width: 100%;
-  max-width: 460px;
+  max-width: 520px;
   background: var(--bg-surface);
   border-radius: var(--radius-lg);
+  border: 1px solid #d5e1f0;
+  border-top: 4px solid var(--brand);
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(37, 99, 235, 0.08);
+  padding: 26px 28px;
+}
+
+.login-brand-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.login-preload-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f1f5f9;
   border: 1px solid var(--border);
-  box-shadow: 0 24px 54px rgba(15, 23, 42, 0.22);
-  padding: 24px;
+  font-size: 0.89rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+
+.login-preload-bar.is-ready {
+  background: #ecfdf5;
+  border-color: var(--emerald-border);
+  color: #065f46;
 }
 
 /* ---------- Footer ---------- */

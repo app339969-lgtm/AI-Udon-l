@@ -1,0 +1,50 @@
+{
+  "browser": "chrome.exe",
+  "viewport_checked": [
+    "1366x768",
+    "1920x1080"
+  ],
+  "console_errors": 0,
+  "failed_requests": 0,
+  "overview_canvases_ok": true,
+  "eda_canvases_ok": true,
+  "slides_count": 15,
+  "slide_canvases_ok": true,
+  "dictionary_columns": 15,
+  "criterion_A_load_ms": [
+    358.1,
+    336.5,
+    355.4
+  ],
+  "criterion_A_median_ms": 355.4,
+  "criterion_A_pass": true,
+  "criterion_B_filter_ms": [
+    62.6,
+    63.7,
+    55.5
+  ],
+  "criterion_B_median_ms": 62.6,
+  "criterion_B_pass": true,
+  "in_app_benchmark": {
+    "aTimes": [
+      329,
+      25,
+      21
+    ],
+    "aMed": 25,
+    "b1Times": [
+      24,
+      28,
+      21
+    ],
+    "b1Med": 24,
+    "b2Times": [
+      20,
+      22,
+      22
+    ],
+    "b2Med": 22
+  },
+  "horizontal_overflow_1366": false,
+  "horizontal_overflow_1920": false
+}

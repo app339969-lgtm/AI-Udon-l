@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สไลด์นำเสนอผลงาน (Day 2) | รายการที่ 59 · CFPB P04</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232563eb'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-size='28' font-weight='bold'>59</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="vendor/echarts.min.js" defer></script>
+  <style>
+    body { background: #eef2f6; }
+    .deck-topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .deck-stage {
+      max-width: 1120px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .slide {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      min-height: 620px;
+      padding: 36px 44px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .slide-kicker {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+    .slide-title {
+      margin: 0 0 10px;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+    .slide-lead {
+      margin: 0 0 20px;
+      font-size: 1.04rem;
+      color: var(--text-secondary);
+    }
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+    .slide-grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      align-items: center;
+    }
+    .slide-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .slide-kpi {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--brand);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .slide-kpi .num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 4px 0;
+    }
+    .slide-chart {
+      width: 100%;
+      height: 310px;
+    }
+    .slide-bullets {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .slide-foot {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      gap: 12px;
+    }
+    .slide.appendix {
+      border-left: 6px solid var(--emerald);
+    }
+    @media print {
+      body { background: #ffffff; }
+      .deck-topbar { display: none !important; }
+      .deck-stage { margin: 0; padding: 0; gap: 0; max-width: none; }
+      .slide {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        border-radius: 0;
+        min-height: 95vh;
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-topbar no-print">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <a class="btn btn-outline btn-sm" href="index.html">← กลับหน้าแดชบอร์ด</a>
+      <strong style="font-size:0.95rem;">สไลด์นำเสนอผลงาน (Day 2 · 3.5.7 &amp; 3.5.8)</strong>
+      <span class="badge badge-pass">10 สไลด์หลัก + 5 Q&amp;A Appendix</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button type="button" class="btn btn-outline btn-sm" id="prevSlideBtn">↑ สไลด์ก่อนหน้า</button>
+      <span class="mono" style="font-size:0.84rem;" id="slideCounter">1 / 15</span>
+      <button type="button" class="btn btn-outline btn-sm" id="nextSlideBtn">↓ สไลด์ถัดไป</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">พิมพ์ / ส่งออก PDF</button>
+    </div>
+  </header>
+
+  <main class="deck-stage" id="deckStage">
+    <!-- Slide 1: Title & Scope -->
+    <section class="slide" data-slide="1">
+      <div>
+        <div class="slide-kicker">รายการที่ 59 · ทักษะการวิเคราะห์ข้อมูล ระดับ ปวช. · บ่ายวันที่ 2</div>
+        <h1 class="slide-title" style="font-size:2.1rem;">วิเคราะห์ข้อร้องเรียนผู้บริโภคทางการเงินสหรัฐฯ (P04) ครบ 19,988,450 แถว แบบไม่ตกหล่น</h1>
+        <p class="slide-lead">จากไฟล์ข้อมูลดิบขนาด 6.07 GB สู่ระบบข้อมูลคุณภาพ 0 Drift พร้อมแดชบอร์ดตอบสนองต่ำกว่า 50 ms</p>
+      </div>
+      <div class="slide-body">
+        <div class="slide-kpi-row">
+          <div class="slide-kpi">
+            <div class="kpi-label">ข้อมูลทั้งหมด (Lossless)</div>
+            <div class="num mono">19,988,450</div>
+            <div class="kpi-meta">15 คอลัมน์ · ส่วนต่างหลังคลีน = 0 แถว</div>
+          </div>
+          <div class="slide-kpi" style="border-top-color:var(--emerald);">
+            <div class="kpi-label">ความสมบูรณ์ &amp; PK Unique</div>
+            <div class="num mono">90.23% / 100%</div>
+            <div class="kpi-meta">Complaint ID ไม่ซ้ำ 100.00%</div>
+          </div>
+          <div class="slide-kpi">
+            <div class="kpi-label">อัตราตอบกลับทันเวลา</div>
+            <div class="num mono">99.41%</div>
+            <div class="kpi-meta">Yes 19,871,335 | No 117,115</div>
+          </div>
+          <div class="slide-kpi" style="border-top-color:#d97706;">
+            <div class="kpi-label">เวลาส่งต่อเฉลี่ย / มัธยฐาน</div>
+            <div class="num mono">0.58 / 0 วัน</div>
+            <div class="kpi-meta">P95 = 1 วัน · &gt;30 วัน 99,798 เรื่อง</div>
+          </div>
+        </div>
+        <div class="callout callout-info">
+          <strong>เป้าหมายหลัก (4 คำถาม):</strong> (1) แนวโน้มข้อร้องเรียนเปลี่ยนอย่างไร? (2) ผลิตภัณฑ์/บริษัทใดกระจุกตัวสูงสุด? (3) ประสิทธิภาพการส่งต่อและ SLA ต่างกันตามหมวดหรือไม่? (4) จัดการไฟล์ 6.07 GB โดยไม่ตกหล่นและให้แดชบอร์ดตอบไว ≤ 1 วินาทีได้อย่างไร?
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: CFPB Consumer Complaint Database (P04.csv) · ช่วงข้อมูล 2011-12-01 ถึง 2026-12-19 · เวอร์ชัน v1.0-cleaned</span>
+        <span>สไลด์ 1 / 15</span>
+      </div>
+    </section>
+
+    <!-- Slide 2: Problem & Challenge -->
+    <section class="slide" data-slide="2">
+      <div>
+        <div class="slide-kicker">ช่วงที่ 1 · ปัญหาและเป้าหมาย (Problem &amp; Goal)</div>
+        <h2 class="slide-title">โจทย์ใหญ่คือการแปรรูปข้อมูล 6.07 GB ให้แม่นยำ 100% และตรวจสอบย้อนกลับได้ทุกตัวเลข</h2>
+      </div>
+      <div class="slide-body">
+        <div class="slide-grid-2">
+          <ul class="slide-bullets">
+            <li><strong>ขนาดไฟล์และหน่วยความจำ:</strong> ไฟล์ <code>P04.csv</code> มี 19,988,450 แถว (6.07 GB) หากโหลดแบบปกติหรือใช้สเปรดชีตจะค้างหรือข้อมูลขาด</li>
+            <li><strong>ความไม่สมดุลและค่าว่าง:</strong> <code>Tags</code> ว่าง 95.73% และ <code>Company public response</code> ว่าง 44.45% — หากลบแถวหรือเติม 0 จะบิดเบือนฐานข้อมูลทันที</li>
+            <li><strong>ความผิดปกติทางเวลา:</strong> พบกรณีวันที่ส่งต่อน้อยกว่าวันที่รับเรื่อง (<code>-1 วัน</code> จำนวน 7,050 แถว) และหางยาวเกิน 30 วัน (99,798 แถว)</li>
+            <li><strong>เป้าหมาย:</strong> รักษาแถวครบ 100% + ส่งมอบแดชบอร์ดที่กรองและเจาะลึกได้ในระดับมิลลิวินาที</li>
+          </ul>
+          <div class="callout callout-warn">
+            <strong>ขอบเขตสำคัญที่ต้องแจ้งผู้ตัดสินใจ:</strong><br/>
+            • ไม่มีข้อความบรรยายคำร้อง (Narrative) และมูลค่าความเสียหายเป็นเงิน<br/>
+            • เดือน <code>2026-12</code> เป็นช่วงไม่เต็มเดือน (ตัดยอดที่ <code>2026-12-19</code>)<br/>
+            • <code>ZIP code</code> บางส่วนถูกปกปิด 2 หลักท้ายเป็น <code>XX</code> (1,269,101 แถว) จึงต้องเก็บเป็นข้อความ
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: CFPB P04 · 2011-12-01 ถึง 2026-12-19 · v1.0-cleaned (3.5.7.1.1 / 3.5.7.3.2)</span>
+        <span>สไลด์ 2 / 15</span>
+      </div>
+    </section>
+
+    <!-- Slide 3: Methodology & Reconciliation -->
+    <section class="slide" data-slide="3">
+      <div>
+        <div class="slide-kicker">ช่วงที่ 2 · วิธีการและมาตรฐานคุณภาพ (Methodology — 3.5.1)</div>
+        <h2 class="slide-title">ใช้ระบบคลีน Streaming + ตรวจซ้ำอิสระ 2 รอบ ยืนยันยอดตรงกัน 100% (0 Drift)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รายการกระทบยอดอิสระ (Reconciliation)</th>
+                <th class="num">Pass 1 (ก่อนเขียน)</th>
+                <th class="num">Pass 2 (ไฟล์คลีน)</th>
+                <th class="num">Cube (แดชบอร์ด)</th>
+                <th class="num">ส่วนต่าง (Drift)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>จำนวนแถวข้อมูลทั้งหมด</td><td class="num mono">19,988,450</td><td class="num mono">19,988,450</td><td class="num mono">19,988,450</td><td class="num"><span class="badge badge-pass">0</span></td></tr>
+              <tr><td>ผลรวม Primary Key (Complaint ID)</td><td class="num mono">311,208,174,969,042</td><td class="num mono">311,208,174,969,042</td><td class="num">ตรวจซ้ำจาก ID ครบ 100%</td><td class="num"><span class="badge badge-pass">0</span></td></tr>
+              <tr><td>ผลรวมเวลาส่งต่อ (processing_days)</td><td class="num mono">11,522,485 วัน</td><td class="num mono">11,522,485 วัน</td><td class="num mono">11,522,485 วัน</td><td class="num"><span class="badge badge-pass">0</span></td></tr>
+              <tr><td>จำนวนตอบกลับทันเวลา (Yes)</td><td class="num mono">19,871,335</td><td class="num mono">19,871,335</td><td class="num mono">19,871,335</td><td class="num"><span class="badge badge-pass">0</span></td></tr>
+              <tr><td>ช่องว่างหัว/ท้ายที่แก้ไข (Trim) / คงเหลือ</td><td class="num mono">24 เซลล์</td><td class="num mono">0 คงเหลือ</td><td class="num mono">0 คงเหลือ</td><td class="num"><span class="badge badge-pass">0</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:0; font-size:0.92rem; color:var(--text-secondary);">
+          <strong>หลักการตัดสินใจ:</strong> ไม่ลบแถวหรือเติม 0 แทนค่าว่างใน <code>Tags</code> (95.73%) และ <code>Company public response</code> (44.45%) แต่แยกวิเคราะห์รูปแบบการขาดร่วมกัน (53 รูปแบบ) และเก็บทุกแถวเพื่อไม่ให้ยอดร้องเรียนสูญหาย
+        </p>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: P04_DATA_CLEANING_REPORT.md &amp; p04_cleaning_audit.json · 2011-12-01 ถึง 2026-12-19 · v1.0-cleaned</span>
+        <span>สไลด์ 3 / 15</span>
+      </div>
+    </section>
+
+    <!-- Slide 4: Finding 1 — Yearly Surge -->
+    <section class="slide" data-slide="4">
+      <div>
+        <div class="slide-kicker">ช่วงที่ 3 · ข้อค้นพบที่ 1 (แนวโน้มตามเวลา)</div>
+        <h2 class="slide-title">ข้อร้องเรียนพุ่งกว่า 16 เท่าหลังปี 2020 แตะจุดสูงสุด 7.31 ล้านเรื่องในปี 2026*</h2>
+      </div>
+      <div class="slide-body">
+        <div class="slide-grid-2">
+          <div id="slideChartTrend" class="slide-chart"></div>
+          <ul class="slide-bullets">
+            <li><strong>ปี 2011–2019:</strong> ปริมาณเฉลี่ยต่ำกว่า 300,000 เรื่อง/ปี</li>
+            <li><strong>จุดเปลี่ยนหลังปี 2020:</strong> เพิ่มจาก <code>444,212</code> (2020) → <code>2,734,252</code> (2024) → <code>5,442,904</code> (2025) → <code>7,306,153</code> เรื่อง (2026*)</li>
+            <li><strong>เบ้ซ้ายสูง:</strong> 75% ของข้อมูลทั้งหมด (Q1 = 2024) เกิดขึ้นในช่วง 3 ปีล่าสุด (2024–2026)</li>
+            <li><strong>หมายเหตุ:</strong> *ปี 2026 นับถึง <code>2026-12-19</code> (ยังไม่ปิดสิ้นปี)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: CFPB P04 (n = 19,988,450 แถว) · 2011-12-01 ถึง 2026-12-19 · v1.0-cleaned</span>
+        <span>สไลด์ 4 / 15</span>
+      </div>
+    </section>
+
+    <!-- Slide 5: Finding 2 — Product & Company Concentration -->
+    <section class="slide" data-slide="5">
+      <div>
+        <div class="slide-kicker">ช่วงที่ 3 · ข้อค้นพบที่ 2 (ความกระจุกตัวเชิงโครงสร้าง)</div>
+        <h2 class="slide-title">กลุ่ม Credit Reporting ครอง 71.28% และ Top 3 เครดิตบูโรรวมกัน 79.42% ของคำร้องทั้งหมด</h2>
+      </div>
+      <div class="slide-body">
+        <div class="slide-grid-2">
+          <div id="slideChartProducts" class="slide-chart"></div>
+          <ul class="slide-bullets">
+            <li><strong>อันดับ 1 ผลิตภัณฑ์:</strong> <code>Credit reporting or other personal consumer reports</code> มี <code>14,247,451</code> เรื่อง (71.28%) และเมื่อรวมหมวดเครดิตรองอีก 2.16M คิดเป็น <strong>82.10%</strong></li>
+            <li><strong>อันดับ 1–3 บริษัท (จาก 8,283 แห่ง):</strong> TransUnion (<code>5.53M</code>), Equifax (<code>5.31M</code>), Experian (<code>5.03M</code>) รวม <strong>15.88 ล้านเรื่อง</strong></li>
+            <li><strong>ความเสี่ยง Class Imbalance:</strong> หากใช้ค่าเฉลี่ยรวมทั้งชุดข้อมูล ปัญหาในหมวดสินเชื่ออื่น (Debt Collection 1.27M, Mortgage 471K) จะถูกกลบ</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: CFPB P04 (n = 19,988,450 แถว) · แกนเริ่มที่ 0 · 2011-12-01 ถึง 2026-12-19 · v1.0-cleaned</span>
+        <span>สไลด์ 5 / 15</span>
+      </div>
+    </section>
+
+    <!-- Slide 6: Finding 3 — Stratified SLA -->
+    <section class="slide" data-slide="6">
+      <div>
+        <div class="slide-kicker">ช่วงที่ 3 · ข้อค้นพบที่ 3 (การเปรียบเทียบแบบแบ่งชั้น)</div>
+        <h2 class="slide-title">อัตราตอบทันเวลารวมสูงถึง 99.41% แต่กลุ่ม Debt Collection ต่ำกว่ามาตรฐานที่ 96.48%</h2>
+      </div>
+      <div class="slide-body">
+        <div class="slide-grid-2">
+          <div id="slideChartStrat" class="slide-chart"></div>
+          <ul class="slide-bullets">
+            <li><strong>Credit Reporting:</strong> ตอบกลับทันเวลา <strong>99.90%</strong> (จาก 14.25M เรื่อง) ทำให้ค่าเฉลี่ยรวมดูสูงมาก</li>
+            <li><strong>Debt Collection (1.27M เรื่อง):</strong> ตอบทันเวลาเพียง <strong>96.48%</strong> (ล่าช้ากว่าหมวดเครดิตกว่า 35 เท่าเชิงอัตราส่วน)</li>
+            <li><strong>Mortgage (470,925 เรื่อง):</strong> ตอบทันเวลา <strong>98.00%</strong></li>
+            <li><strong>ข้อสรุป:</strong> ต้องประเมิน SLA แยกตามหมวดผลิตภัณฑ์แทนภาพรวมเดียว</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: CFPB P04 · หมายเหตุ: แกนตั้งเริ่มที่ 90–100% เพื่อเทียบความต่างรายกลุ่ม · 2011-12-01 ถึง 2026-12-19</span>
+        <span>สไลด์ 6 / 15</span>
+      </div>
+    </section>
+
+    <!-- Slide 7: Finding 4 — Distribution & Anomalies -->
+    <section class="slide" data-slide="7">
+      <div>
+        <div class="slide-kicker">ช่วงที่ 3 · ข้อค้นพบที่ 4 (การกระจายตัวและค่าผิดปกติ)</div>
+        <h2 class="slide-title">94.22% ส่งต่อเรื่องวันเดียวกัน (0 วัน) แต่พบหางยาว &gt;30 วัน 99,798 เรื่อง และค่าติดลบ 7,050 แถว</h2>
+      </div>
+      <div class="slide-body">
+        <div class="slide-grid-2">
+          <div id="slideChartHist" class="slide-chart"></div>
+          <ul class="slide-bullets">
+            <li><strong>ค่ากลาง:</strong> <code>Median = 0 วัน</code>, <code>Q1 = Q3 = 0</code>, <code>P95 = 1 วัน</code>, <code>Mean = 0.58 วัน</code> (Std = 5.50 วัน)</li>
+            <li><strong>ค่าสุดโต่ง (Tail Outliers):</strong> Z-score (|z|&gt;3) พบ <code>175,063</code> แถว (0.88%), ส่งต่อเกิน 30 วัน <code>99,798</code> แถว, สูงสุด <code>1,962</code> วัน</li>
+            <li><strong>ความผิดปกติทางเวลา:</strong> พบ <code>processing_days = -1</code> จำนวน <code>7,050</code> แถว (0.0353%) — เก็บไว้ครบและติดธงแจ้งเตือนในระบบ</li>
+            <li><strong>สหสัมพันธ์:</strong> <code>received_year</code> ↔ <code>processing_days</code> = <code>-0.1292</code> (ไม่สรุปเป็นเหตุ–ผล)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: CFPB P04 (n = 19,988,450) · หมายเหตุ: แกนตั้งใช้ Log10 เพื่อแสดงช่วงหางยาวครบทุกแถว · v1.0-cleaned</span>
+        <span>สไลด์ 7 / 15</span>
+      </div>
+    </section>
+
+    <!-- Slide 8: Dashboard & Performance Architecture -->
+    <section class="slide" data-slide="8">
+      <div>
+        <div class="slide-kicker">ช่วงที่ 3 · ระบบสื่อสารและประสิทธิภาพ (Dashboard &amp; Speed — 3.5.5 / 3.5.6)</div>
+        <h2 class="slide-title">Pre-Aggregated Cubes ลด 6.07 GB เหลือ 640 KB ทำให้เว็บโหลด &lt; 1 วินาที และกรอง &lt; 25 ms</h2>
+      </div>
+      <div class="slide-body">
+        <div class="slide-kpi-row">
+          <div class="slide-kpi" style="border-top-color:var(--emerald);">
+            <div class="kpi-label">ขนาดหลังทำ Cube</div>
+            <div class="num mono">640 KB</div>
+            <div class="kpi-meta">ยุบจาก 6.07 GB โดย 0 Drift</div>
+          </div>
+          <div class="slide-kpi" style="border-top-color:var(--emerald);">
+            <div class="kpi-label">เกณฑ์ A: โหลดหน้าแรก</div>
+            <div class="num mono">≤ 3.0 วินาที</div>
+            <div class="kpi-meta">KPI &amp; กราฟหลักพร้อมทันที</div>
+          </div>
+          <div class="slide-kpi" style="border-top-color:var(--emerald);">
+            <div class="kpi-label">เกณฑ์ B: ตอบสนองตัวกรอง</div>
+            <div class="num mono">≤ 1.0 วินาที</div>
+            <div class="kpi-meta">คำนวณใน RAM ระดับ ms</div>
+          </div>
+          <div class="slide-kpi">
+            <div class="kpi-label">ความพร้อม 2 โหมด</div>
+            <div class="num mono">Online + Local</div>
+            <div class="kpi-meta">Vercel + run_local.bat (Offline 100%)</div>
+          </div>
+        </div>
+        <p style="margin:0; font-size:0.95rem; color:var(--text-secondary);">
+          ระบบมี <strong>Quick Guide 1 หน้า</strong>, ปุ่มทดสอบ <strong>3-Trial Benchmark</strong> ในหน้าเว็บ, บัญชีทดสอบ (<code>judge / skill59</code>), ส่งออก <strong>CSV (UTF-8 BOM)</strong> และปุ่มจำลองสถานะ Loading / Empty / Error ที่ปลอดภัย
+        </p>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: สถาปัตยกรรม AI-Udon-l (scripts/build_p04_cubes.py &amp; public/js/app.js) · v1.0-cleaned</span>
+        <span>สไลด์ 8 / 15</span>
+      </div>
+    </section>
+
+    <!-- Slide 9: Actionable Recommendations with Owner & Timeline (3.5.7.5) -->
+    <section class="slide" data-slide="9">
+      <div>
+        <div class="slide-kicker">ช่วงที่ 4 · ข้อเสนอแนะต่อยอด (Actionable Recommendations — 3.5.7.5)</div>
+        <h2 class="slide-title">แผนปฏิบัติการ 3 ระยะ พร้อมผู้รับผิดชอบและกรอบเวลาชัดเจนจากข้อค้นพบจริง</h2>
+      </div>
+      <div class="slide-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ข้อเสนอแนะเชิงปฏิบัติ (เชื่อมกับข้อค้นพบ)</th>
+                <th>กลุ่มผู้รับผิดชอบ (Owner)</th>
+                <th>กรอบเวลา (Timeline)</th>
+                <th>ผลลัพธ์คาดหวัง (KPI)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. ติดธงตรวจข้อมูลเวลาติดลบและค่าขาดหาย:</strong> ใช้ pipeline 2-pass audit + แยก flag <code>processing_days &lt; 0</code> (7,050 แถว) ก่อนคำนวณ SLA</td>
+                <td>ทีมวิศวกรรมข้อมูล (Data Eng)</td>
+                <td>ระยะสั้น (0–30 วัน)</td>
+                <td>ความคลาดเคลื่อนรายงาน = 0 Drift</td>
+              </tr>
+              <tr>
+                <td><strong>2. ตั้งระบบแจ้งเตือนและ SLA แยกตามหมวดผลิตภัณฑ์:</strong> เฝ้าระวังกรณีส่งต่อเกิน P95 (1 วัน) และกลุ่ม Debt Collection (96.48%) / Mortgage (98.00%)</td>
+                <td>ฝ่ายปฏิบัติการและกำกับ SLA</td>
+                <td>ระยะกลาง (1–3 เดือน)</td>
+                <td>ยกระดับ Timely % กลุ่มรอง ≥ 98.5%</td>
+              </tr>
+              <tr>
+                <td><strong>3. กำกับคุณภาพข้อมูลเครดิตรายไตรมาส:</strong> ตรวจเชิงรุก Top 3 เครดิตบูโร (79.42% ของคำร้อง) และจัดทำพอร์ทัลลดเอกสารช่องทาง Postal/Fax</td>
+                <td>ผู้บริหารสายงานกำกับและ IT</td>
+                <td>ระยะยาว (3–6 เดือน)</td>
+                <td>ลดคำร้องซ้ำกลุ่มเครดิต ≥ 15%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: เชื่อมย้อนกลับจาก INS-01 ถึง INS-04 บนชุดข้อมูล CFPB P04 (19,988,450 แถว) · v1.0-cleaned</span>
+        <span>สไลด์ 9 / 15</span>
+      </div>
+    </section>
+
+    <!-- Slide 10: Final Summary -->
+    <section class="slide" data-slide="10">
+      <div>
+        <div class="slide-kicker">บทสรุป (Conclusion — 3.5.7.1.3)</div>
+        <h2 class="slide-title">ตอบครบทุกเป้าหมายบนฐานข้อมูลจริง 19.99 ล้านแถว พร้อมใช้งานทันที</h2>
+      </div>
+      <div class="slide-body">
+        <div class="slide-grid-2">
+          <ul class="slide-bullets">
+            <li><strong>ครบถ้วน 100%:</strong> รักษาข้อมูล 19,988,450 แถว × 15 คอลัมน์โดยไม่ตกหล่น และกระทบยอด <code>0 Drift</code></li>
+            <li><strong>ตอบโจทย์ครบ 4 มิติ:</strong> ชี้แนวโน้มขาขึ้น (7.31M ปี 2026*), จุดกระจุกตัวเครดิตบูโร (79.42%), ความต่าง SLA รายผลิตภัณฑ์ (96.48%–99.90%) และพฤติกรรมเวลาส่งต่อ (Median 0 วัน, P95 1 วัน)</li>
+            <li><strong>โปร่งใสไม่เกินหลักฐาน:</strong> แยกสหสัมพันธ์จากเหตุ–ผล และระบุข้อจำกัดเรื่องไม่มี Narrative / ข้อมูลบางส่วนเดือน 2026-12 ชัดเจน</li>
+          </ul>
+          <div class="callout callout-info" style="font-size:0.96rem;">
+            <strong>พร้อมสาธิตสด (Live Demo):</strong><br/><br/>
+            1. ทดสอบตัวกรองหลายมิติและ Preset ≤ 3 คลิก<br/>
+            2. ทดสอบ Export CSV (UTF-8 BOM)<br/>
+            3. ทดสอบ Benchmark 3 รอบ (A ≤ 3s / B ≤ 1s)<br/><br/>
+            <em>ขอขอบคุณคณะกรรมการ และขอเชิญซักถามครับ</em>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: AI-Udon-l · P04 CFPB Consumer Complaints · 2011-12-01 ถึง 2026-12-19 · v1.0-cleaned</span>
+        <span>สไลด์ 10 / 15</span>
+      </div>
+    </section>
+
+    <!-- Appendix Slides 11-15: Standard Q&A Defense (Page 16 Criteria) -->
+    <section class="slide appendix" data-slide="11">
+      <div>
+        <div class="slide-kicker">Appendix Q&amp;A #1 · คำถามมาตรฐานกรรมการ (หน้า 16 ข้อ ก)</div>
+        <h2 class="slide-title">ทำไมเลือกวิธีจัดการ Missing และ Outliers แบบนี้? มีผลต่อผลวิเคราะห์อย่างไร?</h2>
+      </div>
+      <div class="slide-body">
+        <ul class="slide-bullets">
+          <li><strong>ทำไมไม่ลบหรือเติม 0:</strong> ค่าว่าง 95.73% ใน <code>Tags</code> และ 44.45% ใน <code>Company public response</code> เป็นข้อมูลทางเลือกของระบบต้นทาง หากลบแถวจะเสียข้อมูลจริงกว่า 98% (เหลือแค่ 349,667 แถว!) และหากเติม 0 ในตัวเลขจะบิดเบือนค่า Mean/Median ทันที</li>
+          <li><strong>วิธีจัดการจริง:</strong> คงครบ 19,988,450 แถว แปลงเฉพาะช่องว่างหัว/ท้าย (24 เซลล์) และกระทบยอด <code>sum(Complaint ID)</code> กับ <code>sum(processing_days)</code> ให้ต่างเป็น <code>0</code></li>
+          <li><strong>การรับมือ Outliers (-1 วัน / &gt;30 วัน):</strong> เก็บไว้ครบเพื่อความซื่อสัตย์ของข้อมูล แต่แสดงทั้ง <code>Median/P95</code> (ทนทานต่อค่าสุดโต่ง) และแยกนับเป็นตัวชี้วัดเตือนภัย (<code>7,050</code> และ <code>99,798</code> แถว)</li>
+        </ul>
+      </div>
+      <div class="slide-foot"><span>Appendix Q&amp;A · หลักฐานอ้างอิง: แท็บ 2 (EDA) &amp; แท็บ 4 (คุณภาพข้อมูล)</span><span>สไลด์ 11 / 15</span></div>
+    </section>
+
+    <section class="slide appendix" data-slide="12">
+      <div>
+        <div class="slide-kicker">Appendix Q&amp;A #2 · คำถามมาตรฐานกรรมการ (หน้า 16 ข้อ ข)</div>
+        <h2 class="slide-title">ทำไมเลือกใช้กราฟแต่ละชนิดบนเว็บและสไลด์แบบนี้?</h2>
+      </div>
+      <div class="slide-body">
+        <ul class="slide-bullets">
+          <li><strong>กราฟเส้น (Line):</strong> ใช้กับ <code>Date received</code> (รายปีและรายเดือน 181 เดือน) เพื่อสื่อความต่อเนื่องของเวลา</li>
+          <li><strong>กราฟแท่งแนวนอน (Horizontal Bar):</strong> ใช้กับชื่อผลิตภัณฑ์และบริษัทที่ยาว ทำให้อ่านชื่อได้เต็มตาและแกนเริ่มที่ <code>0</code> เสมอ</li>
+          <li><strong>Histogram + Boxplot (2 ตัวแปร):</strong> แสดงทั้ง <code>processing_days</code> (เบ้ขวาจัด) และ <code>received_year</code> (เบ้ซ้าย) โดยแยกสเกลคนละแกนและแจ้ง Log10 ชัดเจนเมื่อใช้กับหางยาว</li>
+          <li><strong>Heatmap + Scatter:</strong> แสดงความสัมพันธ์ 7×7 จากทั้ง 19.99M แถว และกระจายตัว Top 80 บริษัท (ปริมาณ vs Timely %) พร้อมระบุชัดเจนว่า <em>Correlation ≠ Causation</em></li>
+        </ul>
+      </div>
+      <div class="slide-foot"><span>Appendix Q&amp;A · หลักฐานอ้างอิง: แท็บ 1 &amp; แท็บ 2</span><span>สไลด์ 12 / 15</span></div>
+    </section>
+
+    <section class="slide appendix" data-slide="13">
+      <div>
+        <div class="slide-kicker">Appendix Q&amp;A #3 · คำถามมาตรฐานกรรมการ (หน้า 16 ข้อ ค)</div>
+        <h2 class="slide-title">หลักฐานใดสนับสนุน Insight และชุดข้อมูลนี้มีข้อจำกัดอะไรบ้าง?</h2>
+      </div>
+      <div class="slide-body">
+        <ul class="slide-bullets">
+          <li><strong>Single Source of Truth:</strong> ตัวเลขทุกจุดบนสไลด์และเว็บคำนวณจากไฟล์หลังคลีนชุดเดียวกัน (<code>data_cleaned/P04.csv</code>) ผ่านสคริปต์ <code>build_p04_cubes.py</code> ที่ assert ตรงกับ <code>p04_cleaning_audit.json</code> ทุกตัวอักษร</li>
+          <li><strong>ข้อจำกัด 3 ข้อที่ระบุชัดเจน:</strong> (1) ไม่มีข้อความบรรยายคำร้อง (Narrative) และมูลค่าเงิน; (2) <code>Tags</code> มีเฉพาะผู้ที่กรอก 4.27%; (3) เดือน <code>2026-12</code> นับถึงวันที่ 19 ธ.ค. 2026 เท่านั้น</li>
+        </ul>
+      </div>
+      <div class="slide-foot"><span>Appendix Q&amp;A · หลักฐานอ้างอิง: INS-01..04 &amp; Limitations Box</span><span>สไลด์ 13 / 15</span></div>
+    </section>
+
+    <section class="slide appendix" data-slide="14">
+      <div>
+        <div class="slide-kicker">Appendix Q&amp;A #4 · คำถามมาตรฐานกรรมการ (หน้า 16 ข้อ ง)</div>
+        <h2 class="slide-title">เมื่อเปลี่ยนตัวกรองบนแดชบอร์ด ผลลัพธ์เปลี่ยนอย่างไรและแม่นยำแค่ไหน?</h2>
+      </div>
+      <div class="slide-body">
+        <ul class="slide-bullets">
+          <li><strong>Dynamic Cube Recomputation:</strong> ตัวกรองหลัก (ปีเริ่มต้น–สิ้นสุด, ผลิตภัณฑ์ 21 หมวด, ช่องทางยื่น 6 ช่อง, Timely Yes/No) คำนวณใหม่พร้อมกันแบบ Atomic บนทุก KPI, กราฟแนวโน้ม, Top ผลิตภัณฑ์, ช่องทาง, สถิติเชิงพรรณนา และ Histogram ภายใน &lt; 25 ms</li>
+          <li><strong>ความซื่อสัตย์ของขอบเขต:</strong> สำหรับตารางบริษัทและรัฐซึ่งแยก Cube (ไม่ผูกตัวกรองช่องทางยื่น) ระบบจะแสดงป้ายแจ้งเตือนขอบเขตอัตโนมัติหากเลือกช่องทางยื่นที่ไม่ใช่ "ทั้งหมด"</li>
+          <li><strong>กรณีไม่พบข้อมูล:</strong> แสดงสถานะแจ้งเตือนพร้อมปุ่ม <em>ล้างตัวกรองทั้งหมด</em> ใน 1 คลิก</li>
+        </ul>
+      </div>
+      <div class="slide-foot"><span>Appendix Q&amp;A · หลักฐานอ้างอิง: แท็บ 1, 2, 3 &amp; 5</span><span>สไลด์ 14 / 15</span></div>
+    </section>
+
+    <section class="slide appendix" data-slide="15">
+      <div>
+        <div class="slide-kicker">Appendix Q&amp;A #5 · สถาปัตยกรรมรองรับความเร็วและแผนสำรอง (3.5.5 / 3.5.6)</div>
+        <h2 class="slide-title">ทำไมไฟล์ 6.07 GB ถึงเปิดบนเว็บและกรองได้ในเสี้ยววินาที?</h2>
+      </div>
+      <div class="slide-body">
+        <ul class="slide-bullets">
+          <li><strong>Offline Pre-Aggregation Cube:</strong> Python streaming อ่าน 19,988,450 แถวครั้งเดียวแล้วบีบอัดเป็น Exact Cubes (<code>p04_cubes.json</code> ขนาด 640 KB) โดยเก็บผลรวม ผลรวมกำลังสอง Min/Max และ Bin Counts ครบถ้วน</li>
+          <li><strong>Zero External Dependency Runtime:</strong> เก็บ ECharts ไว้ใน <code>public/vendor/echarts.min.js</code> จึงใช้งานได้แม้ตัดอินเทอร์เน็ต</li>
+          <li><strong>แผนสำรองสนามแข่ง:</strong> เปิดใช้งานออฟไลน์ผ่าน <code>run_local.bat</code> (พอร์ต 8080) ได้ทันทีเหมือนระบบออนไลน์ 100%</li>
+        </ul>
+      </div>
+      <div class="slide-foot"><span>Appendix Q&amp;A · หลักฐานอ้างอิง: P04_PERFORMANCE_EVIDENCE.md</span><span>สไลด์ 15 / 15</span></div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const resp = await fetch('data/p04_cubes.json');
+      const d = await resp.json();
+      const years = d.dictionaries.years;
+      const yearTotals = years.map((_, yi) => d.core_cube.filter(r => r[0] === yi).reduce((s, r) => s + r[4], 0));
+
+      const chTrend = echarts.init(document.getElementById('slideChartTrend'));
+      chTrend.setOption({
+        grid: { left: 60, right: 20, top: 20, bottom: 32 },
+        xAxis: { type: 'category', data: years.map(String) },
+        yAxis: { type: 'value', axisLabel: { formatter: v => v >= 1e6 ? (v/1e6).toFixed(1)+'M' : (v/1e3).toFixed(0)+'K' } },
+        series: [{ type: 'line', smooth: 0.2, lineStyle: { width: 3, color: '#2563eb' }, areaStyle: { color: 'rgba(37,99,235,0.14)' }, data: yearTotals }]
+      });
+
+      const prods = d.dictionaries.products.slice(0, 6).map((name, idx) => ({
+        name: name.length > 26 ? name.slice(0, 25) + '…' : name,
+        n: d.core_cube.filter(r => r[1] === idx).reduce((s, r) => s + r[4], 0),
+        yes: d.core_cube.filter(r => r[1] === idx && r[3] === 0).reduce((s, r) => s + r[4], 0),
+      }));
+      const revP = [...prods].reverse();
+      const chProd = echarts.init(document.getElementById('slideChartProducts'));
+      chProd.setOption({
+        grid: { left: 195, right: 25, top: 15, bottom: 28 },
+        xAxis: { type: 'value', min: 0, axisLabel: { formatter: v => v >= 1e6 ? (v/1e6).toFixed(0)+'M' : (v/1e3).toFixed(0)+'K' } },
+        yAxis: { type: 'category', data: revP.map(p => p.name), axisLabel: { fontSize: 11 } },
+        series: [{ type: 'bar', data: revP.map((p, i) => ({ value: p.n, itemStyle: { color: i === revP.length-1 ? '#2563eb' : '#60a5fa' } })) }]
+      });
+
+      const chStrat = echarts.init(document.getElementById('slideChartStrat'));
+      chStrat.setOption({
+        grid: { left: 52, right: 16, top: 20, bottom: 68 },
+        xAxis: { type: 'category', data: prods.map(p => p.name.slice(0, 16)), axisLabel: { rotate: 22, fontSize: 10 } },
+        yAxis: { type: 'value', min: 90, max: 100, axisLabel: { formatter: '{value}%' } },
+        series: [{
+          type: 'bar',
+          data: prods.map(p => {
+            const pct = Number((p.yes / p.n * 100).toFixed(2));
+            return { value: pct, itemStyle: { color: pct >= 99 ? '#059669' : pct >= 98 ? '#2563eb' : '#d97706' } };
+          })
+        }]
+      });
+
+      const bins = new Array(14).fill(0);
+      d.core_cube.forEach(r => { for (let b=0; b<14; b++) bins[b] += r[13+b]; });
+      const chHist = echarts.init(document.getElementById('slideChartHist'));
+      chHist.setOption({
+        grid: { left: 58, right: 18, top: 18, bottom: 54 },
+        xAxis: { type: 'category', data: d.dictionaries.hist_bins, axisLabel: { rotate: 28, fontSize: 10 } },
+        yAxis: { type: 'value', name: 'log10', axisLabel: { formatter: v => '10^' + v } },
+        series: [{ type: 'bar', data: bins.map((v, i) => ({ value: v > 0 ? Number(Math.log10(v).toFixed(2)) : 0, itemStyle: { color: i === 0 ? '#d97706' : i >= 11 ? '#dc2626' : '#2563eb' } })) }]
+      });
+
+      window.addEventListener('resize', () => { chTrend.resize(); chProd.resize(); chStrat.resize(); chHist.resize(); });
+
+      const slides = [...document.querySelectorAll('.slide')];
+      let current = 0;
+      const counter = document.getElementById('slideCounter');
+      const goTo = (idx) => {
+        current = Math.max(0, Math.min(slides.length - 1, idx));
+        slides[current].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+      };
+      document.getElementById('prevSlideBtn').addEventListener('click', () => goTo(current - 1));
+      document.getElementById('nextSlideBtn').addEventListener('click', () => goTo(current + 1));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') goTo(current + 1);
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') goTo(current - 1);
+      });
+    });
+  </script>
+</body>
+</html>

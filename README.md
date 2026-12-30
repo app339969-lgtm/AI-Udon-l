@@ -1,43 +1,63 @@
-# AI-Udon-l — P04 CFPB Consumer Complaints (Lossless Cleaning & Audit)
+# AI-Udon-l — P04 CFPB Consumer Complaints (Lossless Cleaning, Dashboard & Day 2 Deck)
 
-โปรเจกต์ทำความสะอาด ตรวจสอบคุณภาพ และจัดทำเอกสารอ้างอิงสำหรับชุดข้อมูล **P04: CFPB Consumer Complaint Database** ตามเกณฑ์การแข่งขันรายการที่ 59 (ทักษะการวิเคราะห์ข้อมูล ระดับ ปวช.) ข้อ `3.5.1` และ `3.5.2.3` โดยคงจำนวนแถวครบถ้วน **100% (Lossless)**
+โปรเจกต์วิเคราะห์ข้อมูลขนาดใหญ่ระดับ ปวช. (รายการที่ 59 เกณฑ์ปรับปรุง 2568–2572) สำหรับชุดข้อมูล **P04: CFPB Consumer Complaint Database** ครบถ้วน **19,988,450 แถว × 15 คอลัมน์** (`6.07 GB`) แบบ Lossless 100% พร้อมเว็บแดชบอร์ดตอบสนองระดับมิลลิวินาที สไลด์นำเสนอโต้ตอบ และหลักฐานตรวจสอบครบทุกข้อย่อย (`3.5.1–3.5.8`)
 
 ## โครงสร้างไฟล์
 
 ```text
 C:\Ai-udon l\
-├── P04.csv                          # ต้นฉบับ (6.07 GB, gitignored)
+├── P04.csv                              # ต้นฉบับ (6.07 GB, gitignored)
 ├── data_cleaned\
-│   ├── P04.csv                      # ไฟล์หลังคลีน (UTF-8, LF, gitignored)
-│   └── P04_sample.csv               # ตัวอย่าง 1,000 แถวสำหรับตรวจเร็ว (tracked)
+│   ├── P04.csv                          # ไฟล์หลังคลีน UTF-8, LF (6.07 GB, gitignored)
+│   └── P04_sample.csv                   # ตัวอย่าง 1,000 แถวสำหรับตรวจเร็ว (tracked)
+├── public\                              # เว็บแดชบอร์ด & สไลด์พร้อม Deploy (Vercel / Local)
+│   ├── index.html                       # แดชบอร์ดหลัก 5 แท็บ (Crisp Daylight Slate)
+│   ├── slides.html                      # สไลด์นำเสนอ Day 2 (10 สไลด์หลัก + 5 Q&A)
+│   ├── css\styles.css                   # High-Contrast UI & Print PDF Stylesheet
+│   ├── js\app.js                        # Client Cube Filtering & Benchmark Engine
+│   ├── vendor\echarts.min.js            # Apache ECharts 5.6.0 (ทำงานออฟไลน์ 100%)
+│   └── data\
+│       ├── p04_cubes.json               # Pre-aggregated Cubes จาก 19.99M แถว (640 KB, 0 Drift)
+│       └── P04_sample.csv               # สำเนาตัวอย่างสำหรับดาวน์โหลดจากหน้าเว็บ
 ├── scripts\
-│   └── clean_and_verify_p04.py      # สคริปต์คลีนแบบ Streaming + ตรวจซ้ำ 2 รอบ
+│   ├── clean_and_verify_p04.py          # คลีนแบบ Streaming + ตรวจซ้ำอิสระ 2 รอบ
+│   ├── build_p04_cubes.py               # สร้าง Cubes จาก 19.99M แถว + Assert 0 Drift
+│   └── verify_dashboard_e2e.py          # ทดสอบ Chrome E2E + วัดความเร็ว 3 รอบ (A/B)
 ├── reports\
-│   ├── p04_cleaning_audit.json      # ผลตรวจเชิงลึกและ Reconciliation (JSON)
-│   ├── P04_DATA_CLEANING_REPORT.md  # รายงาน Before–After, Outliers, Missing Patterns
-│   └── P04_DATA_DICTIONARY.md       # พจนานุกรมข้อมูลครบทั้ง 15 คอลัมน์
-├── requirements.txt                 # ใช้ Python Standard Library (>= 3.10) เท่านั้น
-├── .gitignore                       # ป้องกันไฟล์ >100 MB เข้าสู่ GitHub
-└── README.md
+│   ├── p04_cleaning_audit.json          # ผลตรวจคลีนและ Reconciliation (JSON)
+│   ├── p04_e2e_benchmark.json           # ผลทดสอบความเร็ว Chrome จริง 3 รอบ (JSON)
+│   ├── P04_DATA_CLEANING_REPORT.md      # รายงาน Before–After, Outliers, Missing Patterns
+│   ├── P04_DATA_DICTIONARY.md           # พจนานุกรมข้อมูลครบทั้ง 15 คอลัมน์
+│   ├── P04_EDA_SUMMARY.md               # สรุปสถิติสำรวจ สหสัมพันธ์ และ Insights
+│   ├── P04_PERFORMANCE_EVIDENCE.md      # หลักฐานสถาปัตยกรรมความเร็ว (3.5.6)
+│   ├── P04_QUICK_GUIDE.md               # คู่มือ 1 หน้าสำหรับคณะกรรมการ (3.5.5)
+│   └── P04_PRESENTATION_AND_QA.md       # แผนสไลด์ บทพูด และโพย Q&A (3.5.7–3.5.8)
+├── vercel.json                          # ตั้งค่า Deploy Static Directory = public
+├── run_local.bat / run_local.ps1        # ระบบสำรองออฟไลน์ (http://127.0.0.1:8080)
+├── requirements.txt                     # ใช้ Python Standard Library (>= 3.10) เท่านั้น
+└── .gitignore                           # กันไฟล์ >100 MB (P04.csv & data_cleaned/P04.csv)
 ```
 
-## ข้อกำหนดสภาพแวดล้อม (Environment)
-- **Python:** `>= 3.10` (ทดสอบจริงบน `Python 3.14.10`)
-- **Dependencies:** ไม่มีแพ็กเกจภายนอก (ใช้ Standard Library: `csv`, `array`, `datetime`, `hashlib`, `json`, `collections`, `argparse`, `os`, `sys`, `math`, `time`)
+## การเปิดใช้งานเว็บแดชบอร์ด
 
-## วิธีรันซ้ำ (Reproducibility)
+- **แบบออฟไลน์ / ในเครื่อง (Offline Fallback):** ดับเบิลคลิก [`run_local.bat`](./run_local.bat) หรือรัน [`run_local.ps1`](./run_local.ps1) แล้วเปิด `http://127.0.0.1:8080`
+- **แบบออนไลน์:** Deploy โฟลเดอร์ `public` ผ่าน Vercel (`vercel.json` ตั้งค่าไว้พร้อมแล้ว)
+- **บัญชีทดสอบ (สลับบทบาทได้ที่มุมขวาบน):** `judge / skill59` หรือ `analyst / skill59`
 
-### 1. คลีนข้อมูล ตรวจซ้ำ 2 รอบ และสร้างรายงานทั้งหมดในคำสั่งเดียว
+## คำสั่งรันซ้ำครบทุกขั้นตอน (Reproducibility)
+
 ```powershell
+# 1. คลีนไฟล์ 6.07 GB และตรวจซ้ำอิสระ 2 รอบ
 python "C:\Ai-udon l\scripts\clean_and_verify_p04.py"
+
+# 2. สร้าง Pre-aggregated Cubes จากทั้ง 19,988,450 แถว
+python "C:\Ai-udon l\scripts\build_p04_cubes.py"
+
+# 3. ทดสอบ E2E และวัดความเร็ว 3 รอบบน Chrome จริง
+python "C:\Ai-udon l\scripts\verify_dashboard_e2e.py"
 ```
 
-### 2. ตรวจสอบเฉพาะไฟล์ที่คลีนแล้ว (`--verify-only`)
-```powershell
-python "C:\Ai-udon l\scripts\clean_and_verify_p04.py" --verify-only
-```
-
-## หลักการคลีนข้อมูล (Zero-Error & Lossless Rules)
-1. **ไม่ลบแถวและไม่เติมค่าขาดหายเป็นศูนย์:** รักษาข้อมูลต้นฉบับทุกแถวครบถ้วน และอธิบายเหตุผลของค่าขาดหาย (เช่น `Tags`, `Company public response`) แทนการลบทิ้ง
-2. **มาตรฐานโครงสร้าง 15 คอลัมน์:** ตรวจสอบหัวตาราง UTF-8 (ถอด BOM ถ้ามี), ตัดช่องว่างหัว/ท้ายเซลล์ (`strip`), แปลง sentinel NA (`NA`, `N/A`, `NaN`, `null`) เป็นช่องว่าง `""`, ใช้ Line Ending `LF` (`\n`) และคงรหัสไปรษณีย์ (`ZIP code`) ที่มีเลข `0` นำหน้าหรือ `XX` เป็นข้อความ
-3. **ยืนยันความถูกต้อง 2 รอบ (2-Pass Audit & Reconciliation):** ตรวจเทียบจำนวนแถว, Primary Key (`Complaint ID`), ยอดรวมตรวจสอบ (`sum(Complaint ID)`, `sum(processing_days)`, `Timely response? = Yes`), รูปแบบวันที่, ค่าผิดปกติ (Negative delay / IQR / Z-score) และรูปแบบการขาดหายร่วมกัน (Missing patterns) ให้ตรงกัน **0 Drift**
+## ผลทดสอบความเร็วที่วัดได้จริง (Google Chrome, Cold Cache)
+- **เกณฑ์ A (เปิดหน้าแรกจน KPI & กราฟพร้อม):** มัธยฐาน **`355.4 ms`** (`≤ 3,000 ms` **PASS**)
+- **เกณฑ์ B (เปลี่ยนตัวกรอง / รีเซ็ต):** มัธยฐาน **`62.6 ms`** (`≤ 1,000 ms` **PASS**)
+- **ความถูกต้อง:** `console_errors = 0`, `failed_requests = 0`, Reconciliation Drift = `0`

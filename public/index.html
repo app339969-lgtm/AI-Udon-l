@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>รายการที่ 59 | แดชบอร์ดวิเคราะห์ข้อมูล CFPB P04 (19,988,450 แถว)</title>
+  <meta name="description" content="ระบบวิเคราะห์และสื่อสารข้อมูลชุด P04: CFPB Consumer Complaint Database ครบถ้วน 19,988,450 แถว 15 คอลัมน์ แบบ Lossless 100% ตามเกณฑ์การแข่งขันรายการที่ 59 ระดับ ปวช." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232563eb'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-size='28' font-weight='bold'>59</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="vendor/echarts.min.js" defer></script>
+  <script src="js/app.js" type="module" defer></script>
+</head>
+<body>
+  <!-- Top Header & Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-row">
+        <div class="brand-badge" aria-hidden="true">59</div>
+        <div class="brand">
+          <div class="brand-eyebrow">รายการที่ 59 · ทักษะการวิเคราะห์ข้อมูล ระดับ ปวช. · เกณฑ์ปรับปรุง 2568–2572</div>
+          <h1>CFPB Consumer Complaints Dashboard (ชุดข้อมูล P04)</h1>
+          <p class="brand-sub" id="dataCutoffBanner">
+            แหล่งข้อมูล: CFPB · ช่วงข้อมูล 2011-12-01 ถึง 2026-12-19 · เวอร์ชัน v1.0-cleaned (ครบถ้วน 19,988,450 แถว · 0 Drift)
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions no-print">
+        <span class="role-pill" id="activeRolePill">บัญชี: คณะกรรมการตัดสิน (judge)</span>
+        <button type="button" class="btn btn-outline btn-sm" id="openAccountModalBtn">สลับบัญชีทดสอบ</button>
+        <a class="btn btn-outline btn-sm" href="slides.html">สไลด์นำเสนอ (Day 2)</a>
+        <button type="button" class="btn btn-primary btn-sm" id="printPageBtn">พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+
+    <nav class="nav-wrap no-print" aria-label="เมนูหลัก">
+      <div class="container nav-tabs" role="tablist">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="overview" type="button">1. ภาพรวมและข้อค้นพบ</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="eda" type="button">2. สถิติเชิงสำรวจและการกระจาย</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="explorer" type="button">3. เจาะลึกข้อมูลและส่งออก</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="quality" type="button">4. คุณภาพข้อมูลและพจนานุกรม</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="guide" type="button">5. คู่มือและวัดความเร็ว</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Live Performance & System Status Strip (Criteria 3.5.4.2 & 3.5.6) -->
+  <div class="status-strip no-print">
+    <div class="container status-strip-inner">
+      <div class="status-left">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="systemStatusText">สถานะ: พร้อมใช้งาน (Cube 19.99M แถว)</span>
+        <span class="sep">|</span>
+        <span class="mono" id="perfMetricsStrip">A (โหลดหน้าแรก): — ms · B (ตอบสนองตัวกรอง): — ms</span>
+      </div>
+      <div class="status-right">
+        <button type="button" class="btn-ghost" id="quickBenchmarkBtn">ทดสอบความเร็ว 3 รอบ</button>
+        <span class="sep">·</span>
+        <button type="button" class="btn-ghost" id="openStateTesterBtn">ทดสอบสถานะระบบ (Loading/Empty/Error)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Global Filter Bar (Criteria 3.5.3.3.2, 3.5.3.3.4, 3.5.4.1.2, 3.5.4.3.3) -->
+  <section class="filter-bar no-print" id="globalFilterBar" aria-label="ตัวกรองข้อมูลหลัก">
+    <div class="container filter-inner">
+      <div class="filter-controls">
+        <div class="field-group">
+          <label class="field-label" for="filterYearFrom">ปีที่รับเรื่อง (ตั้งแต่)</label>
+          <select id="filterYearFrom" class="select"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filterYearTo">ปีที่รับเรื่อง (ถึง)</label>
+          <select id="filterYearTo" class="select"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filterProduct">ผลิตภัณฑ์ทางการเงิน (Product)</label>
+          <select id="filterProduct" class="select"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filterVia">ช่องทางยื่นเรื่อง (Submitted via)</label>
+          <select id="filterVia" class="select"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filterTimely">ตอบกลับทันเวลา (Timely response?)</label>
+          <select id="filterTimely" class="select">
+            <option value="ALL">ทั้งหมด (Yes &amp; No)</option>
+            <option value="Yes">ทันเวลาเท่านั้น (Yes)</option>
+            <option value="No">ล่าช้าเท่านั้น (No)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <button type="button" class="btn btn-outline btn-sm" id="resetFiltersBtn">ล้างตัวกรอง</button>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <div class="preset-list">
+          <span class="preset-label">คำถามด่วน (≤ 2 คลิก):</span>
+          <button type="button" class="chip-btn active" data-preset="all">ทั้งหมด 19.99M</button>
+          <button type="button" class="chip-btn" data-preset="credit">กลุ่ม Credit Reporting (หลัก)</button>
+          <button type="button" class="chip-btn" data-preset="late">กรณีตอบล่าช้า (Timely = No)</button>
+          <button type="button" class="chip-btn" data-preset="surge">ช่วงพุ่งสูง (2023–2026)</button>
+          <button type="button" class="chip-btn" data-preset="referral">ช่องทางส่งต่อ (Referral)</button>
+        </div>
+        <div class="active-scope-pill mono" id="activeScopePill">ขอบเขต: ทั้งหมด · 19,988,450 แถว (100.00%)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container main-content" id="mainContainer">
+    <!-- Global System State Sandbox / Empty Filter Banner -->
+    <div id="systemStateContainer" hidden></div>
+
+    <!-- ==================== TAB 1: OVERVIEW & INSIGHTS ==================== -->
+    <section class="tab-panel" id="tab-overview" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">ภาพรวมข้อร้องเรียนผู้บริโภคทางการเงิน (CFPB P04)</h2>
+          <p class="section-sub">
+            คำนวณสดจาก Pre-aggregated Cube ของข้อมูลหลังคลีนครบ 19,988,450 แถว (คลิกแท่งกราฟหรือการ์ดเพื่อเจาะลึกได้ทันที)
+          </p>
+        </div>
+        <div class="toolbar-right no-print">
+          <button type="button" class="btn btn-outline btn-sm" id="exportOverviewSummaryBtn">ส่งออกสรุปมุมมอง (CSV)</button>
+          <button type="button" class="btn btn-primary btn-sm" id="goToExplorerBtn">เจาะลึกรายละเอียด →</button>
+        </div>
+      </div>
+
+      <!-- 5 KPI Cards -->
+      <div class="kpi-grid">
+        <article class="kpi-card accent-blue">
+          <div class="kpi-label">จำนวนข้อร้องเรียน (Complaints)</div>
+          <div class="kpi-value" id="kpiTotalComplaints">19,988,450</div>
+          <div class="kpi-meta" id="kpiTotalShare">100.00% ของฐานข้อมูลทั้งหมด (19,988,450 แถว)</div>
+        </article>
+        <article class="kpi-card accent-emerald">
+          <div class="kpi-label">อัตราตอบกลับทันเวลา (Timely %)</div>
+          <div class="kpi-value" id="kpiTimelyPct">99.41%</div>
+          <div class="kpi-meta" id="kpiTimelyDetail">Yes: 19,871,335 | ล่าช้า (No): 117,115</div>
+        </article>
+        <article class="kpi-card accent-blue">
+          <div class="kpi-label">เวลาส่งต่อเรื่อง (processing_days)</div>
+          <div class="kpi-value" id="kpiProcDays">0.58 / 0 วัน</div>
+          <div class="kpi-meta" id="kpiProcDetail">เฉลี่ย 0.58 วัน · มัธยฐาน 0 วัน · P95 = 1 วัน</div>
+        </article>
+        <article class="kpi-card accent-amber">
+          <div class="kpi-label">ความผิดปกติ &amp; ส่งต่อเกิน 30 วัน</div>
+          <div class="kpi-value" id="kpiAnomalies">99,798 / 7,050</div>
+          <div class="kpi-meta" id="kpiAnomaliesDetail">&gt;30 วัน: 0.50% | &lt;0 วัน (-1 วัน): 0.035%</div>
+        </article>
+        <article class="kpi-card accent-emerald">
+          <div class="kpi-label">ความสมบูรณ์หลังคลีน (Lossless)</div>
+          <div class="kpi-value">90.23%</div>
+          <div class="kpi-meta">PK (Complaint ID) ไม่ซ้ำ 100.00% · ส่วนต่าง 0 แถว</div>
+        </article>
+      </div>
+
+      <!-- Row 1 Charts: Trend Line + Top Products -->
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">แนวโน้มข้อร้องเรียนตามช่วงเวลา (Date received)</h3>
+              <p class="card-sub" id="trendChartSub">จำนวนข้อร้องเรียนรายปี (หน่วย: เรื่อง) · คลิกจุดเพื่อกรองปี</p>
+            </div>
+            <div class="toolbar-right no-print">
+              <button type="button" class="chip-btn active" data-trend-mode="yearly">รายปี (ตามตัวกรอง)</button>
+              <button type="button" class="chip-btn" data-trend-mode="monthly">รายเดือน (181 เดือน*)</button>
+            </div>
+          </div>
+          <div id="chartTrend" class="chart-box" aria-label="กราฟเส้นแนวโน้มข้อร้องเรียนตามช่วงเวลา"></div>
+          <div class="wsn-box" id="wsnTrend"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Top 10 ผลิตภัณฑ์ทางการเงินที่ถูกร้องเรียน</h3>
+              <p class="card-sub">จัดอันดับตามจำนวนเรื่อง (แกนเริ่มที่ 0 · คลิกแท่งเพื่อกรองผลิตภัณฑ์)</p>
+            </div>
+            <span class="badge badge-warn">Class Imbalance สูง</span>
+          </div>
+          <div id="chartProducts" class="chart-box" aria-label="กราฟแท่งแนวนอนผลิตภัณฑ์ที่ถูกร้องเรียนสูงสุด"></div>
+          <div class="wsn-box" id="wsnProducts"></div>
+        </article>
+      </div>
+
+      <!-- Row 2 Charts: Top Companies + Submitted Via -->
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Top 10 บริษัท/สถาบันการเงินที่ถูกร้องเรียนสูงสุด</h3>
+              <p class="card-sub">ไม่รวมกลุ่ม "บริษัทอื่นๆ" เพื่อแสดงผู้ให้บริการรายหลัก · คลิกเพื่อเจาะลึก</p>
+            </div>
+            <span class="badge badge-info">จากทั้งหมด 8,283+ แห่ง</span>
+          </div>
+          <div id="chartCompanies" class="chart-box" aria-label="กราฟแท่งแนวนอนบริษัทที่ถูกร้องเรียนสูงสุด"></div>
+          <div class="wsn-box" id="wsnCompanies"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">สัดส่วนช่องทางการยื่นเรื่อง (Submitted via) และความตรงเวลา</h3>
+              <p class="card-sub">เปรียบเทียบปริมาณเรื่อง (แท่งซ้าย) กับ % ตอบกลับทันเวลาตามช่องทาง</p>
+            </div>
+            <span class="badge badge-pass">ฐานนับครบ 100%</span>
+          </div>
+          <div id="chartChannels" class="chart-box" aria-label="กราฟเปรียบเทียบช่องทางการยื่นข้อร้องเรียน"></div>
+          <div class="wsn-box" id="wsnChannels"></div>
+        </article>
+      </div>
+
+      <!-- 4 Actionable Insights + Limitations (Criterion 3.5.2.4) -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">ข้อค้นพบสำคัญที่นำไปใช้ตัดสินใจได้จริง (4 Insights) และข้อจำกัดของชุดข้อมูล</h3>
+            <p class="card-sub">อ้างอิงตัวเลขที่ตรวจสอบย้อนกลับได้จากทั้ง 19,988,450 แถว (ไม่สรุปเกินหลักฐาน)</p>
+          </div>
+          <span class="badge badge-pass">ตรวจสอบย้อนกลับได้ 100%</span>
+        </div>
+
+        <div class="insight-grid" id="insightsContainer"></div>
+
+        <div class="callout callout-warn" style="margin-top: 14px;">
+          <strong>ขอบเขตและข้อจำกัดที่มีผลต่อการตีความ (Limitations — ข้อ 3.5.2.4.2):</strong>
+          (1) ชุดข้อมูล P04 ที่ส่งออกนี้ <strong>ไม่มีคอลัมน์ข้อความบรรยายคำร้อง (Consumer complaint narrative)</strong> และไม่มีตัวเลขมูลค่าความเสียหายเป็นตัวเงิน การวิเคราะห์สาเหตุเชิงลึกจึงต้องอิง <code>Issue / Sub-issue</code> เป็นหลัก;
+          (2) <code>Tags</code> มีอัตราว่าง 95.73% จึงใช้อ้างอิงได้เฉพาะกลุ่มที่ผู้ยื่นระบุแท็กเอง (4.27% ของทั้งหมด) ห้ามเหมารวมเป็นสัดส่วนประชากรทั้งหมด;
+          (3) เดือน <code>2026-12</code> เป็นเดือนไม่เต็มช่วง (Partial period) โดยข้อมูลสิ้นสุดวันที่ <code>2026-12-19</code>.
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 2: EDA & DISTRIBUTIONS ==================== -->
+    <section class="tab-panel" id="tab-eda" role="tabpanel" hidden>
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">การสำรวจข้อมูล สถิติเชิงพรรณนา และการกระจายตัว (EDA)</h2>
+          <p class="section-sub">ครอบคลุมสถิติสรุป Histogram + Boxplot อย่างน้อย 2 ตัวแปร, Correlation Heatmap, Scatter Plot, Stratified Analysis และ Missingness Patterns</p>
+        </div>
+      </div>
+
+      <!-- Descriptive Stats Table (Criterion 3.5.2.1.2) -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">ตารางสถิติสรุปของตัวแปรเชิงตัวเลขหลัก (อัปเดตตามตัวกรอง)</h3>
+            <p class="card-sub">คำนวณ Mean, Median, Std, IQR, P05, P95, Min–Max และจำนวน Outliers (ทั้งเกณฑ์ IQR และ Z-score)</p>
+          </div>
+          <span class="badge badge-info">2 ตัวแปรหลัก</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ตัวแปร (หน่วย)</th>
+                <th class="num">จำนวน (n)</th>
+                <th class="num">Mean</th>
+                <th class="num">Std</th>
+                <th class="num">Min</th>
+                <th class="num">Q1</th>
+                <th class="num">Median</th>
+                <th class="num">Q3</th>
+                <th class="num">IQR</th>
+                <th class="num">P95</th>
+                <th class="num">Max</th>
+                <th class="num">IQR Outliers</th>
+                <th class="num">Z-score (|z|&gt;3)</th>
+              </tr>
+            </thead>
+            <tbody id="edaStatsBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Distribution Variable 1: processing_days (Histogram + Boxplot) -->
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">การกระจายตัวที่ 1: ระยะเวลาส่งต่อเรื่อง (processing_days) — Histogram</h3>
+              <p class="card-sub">ช่วงแบ่งแบบ Domain Buckets (รวมค่าผิดปกติ &lt;0 และหางยาว &gt;365 วัน ไม่ตัดแถวทิ้ง)</p>
+            </div>
+            <div class="no-print">
+              <button type="button" class="chip-btn active" id="pdaysScaleLogBtn">Log Scale</button>
+              <button type="button" class="chip-btn" id="pdaysScaleLinBtn">Linear</button>
+            </div>
+          </div>
+          <div id="chartHistPdays" class="chart-box" aria-label="Histogram ระยะเวลาส่งต่อเรื่อง"></div>
+          <div class="callout callout-info" style="margin-top:8px;">
+            <strong>หมายเหตุการแปลงสเกล:</strong> เมื่อเปิด Log Scale เพื่อให้อ่านกลุ่มหางยาว (31–365+ วัน) ได้ชัดเจน แกนตั้งแสดงผลแบบ <code>log10</code> เนื่องจาก 94.22% ของข้อมูลกระจุกอยู่ที่ <code>0 วัน</code> (สามารถสลับดูแบบ Linear ได้ทันที)
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">การกระจายตัวที่ 1 &amp; 2: Boxplot สรุปการกระจายและค่าสุดโต่ง</h3>
+              <p class="card-sub">เปรียบเทียบ [Min, Q1, Median, Q3, Max] ของ processing_days (วัน) และ received_year (ปี ค.ศ.)</p>
+            </div>
+            <span class="badge badge-warn">IQR = 0 สำหรับ processing_days</span>
+          </div>
+          <div id="chartBoxplotBoth" class="chart-box" aria-label="Boxplot การกระจายตัวของ processing_days และ received_year"></div>
+          <div class="wsn-box" id="wsnBoxplots"></div>
+        </article>
+      </div>
+
+      <!-- Distribution Variable 2: received_year Histogram + Stratified Comparison -->
+      <div class="grid-2" style="margin-top:16px;">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">การกระจายตัวที่ 2: ปีที่รับข้อร้องเรียน (received_year) — Histogram</h3>
+              <p class="card-sub">แสดงการเบ้ซ้าย (Left-skewed: ข้อมูล 75% อยู่ระหว่างปี 2024–2026) · Median = 2025</p>
+            </div>
+            <span class="badge badge-info">ตัวแปรที่ 2</span>
+          </div>
+          <div id="chartHistYear" class="chart-box" aria-label="Histogram ปีที่รับข้อร้องเรียน"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">การเปรียบเทียบแบบแบ่งชั้น (Stratified): Top 8 ผลิตภัณฑ์ × อัตราตอบทันเวลา (%)</h3>
+              <p class="card-sub">แสดงค่าฐานนับ (n) กำกับทุกหมวด · แกน Y เริ่มจาก 90%–100% (แจ้งตัดแกนชัดเจนเพื่อเทียบส่วนต่าง)</p>
+            </div>
+            <span class="badge badge-warn">แกน Y: 90–100%</span>
+          </div>
+          <div id="chartStratified" class="chart-box" aria-label="กราฟเปรียบเทียบอัตราตอบกลับทันเวลาตามกลุ่มผลิตภัณฑ์"></div>
+        </article>
+      </div>
+
+      <!-- Relationships: Correlation Heatmap + 2-Variable Scatter Plot -->
+      <div class="grid-2" style="margin-top:16px;">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">ความสัมพันธ์เชิงตัวเลข: Pearson Correlation Heatmap (7 × 7)</h3>
+              <p class="card-sub">คำนวณจากทุกแถว 19,988,450 รายการ · <strong>สหสัมพันธ์ไม่ใช่เหตุ–ผล (Correlation ≠ Causation)</strong></p>
+            </div>
+            <span class="badge badge-info">ข้อมูลเต็ม 19.99M</span>
+          </div>
+          <div id="chartHeatmap" class="chart-box-tall" aria-label="Heatmap สหสัมพันธ์ของตัวแปร"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Scatter Plot (2 ตัวแปร): ปริมาณคำร้องเรียน vs อัตราตอบกลับทันเวลา (Top 80 บริษัท)</h3>
+              <p class="card-sub">แกน X ใช้ Log10 ปริมาณคำร้องเรียน (แจ้งชัด) vs แกน Y % ตอบทันเวลา · ขนาดจุด = เวลาส่งต่อเฉลี่ย</p>
+            </div>
+            <span class="badge badge-info" id="scatterCorrBadge">r = —</span>
+          </div>
+          <div id="chartScatter" class="chart-box-tall" aria-label="Scatter Plot ปริมาณข้อร้องเรียนกับอัตราตอบทันเวลา"></div>
+        </article>
+      </div>
+
+      <!-- Outliers & Missing Patterns (Criterion 3.5.2.3) -->
+      <div class="grid-2" style="margin-top:16px;">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">รูปแบบการขาดหายร่วมกัน (Missingness Patterns — 53 รูปแบบ)</h3>
+              <p class="card-sub">แสดง Top 10 รูปแบบการขาดร่วมกัน · พบเพียง 1.75% (349,667 แถว) ที่ไม่มีค่าว่างเลย</p>
+            </div>
+            <span class="badge badge-pass">ไม่เติม 0 ทดแทน</span>
+          </div>
+          <div id="chartMissingPatterns" class="chart-box" aria-label="กราฟรูปแบบการขาดหายร่วมกันของข้อมูล"></div>
+          <div class="callout" style="margin-top:8px;">
+            <strong>ผลต่อ Insight (3.5.2.3.3):</strong> กว่า 90.84% ของรูปแบบขาดหายกระจุกตัวเฉพาะ <code>Tags</code> และ <code>Company public response</code> ซึ่งเป็นฟิลด์ทางเลือก ไม่กระทบความแม่นยำของยอดร้องเรียน ผลิตภัณฑ์ บริษัท หรือ SLA หลัก
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">รายการผิดปกติทางเวลา (processing_days &lt; 0 วัน)</h3>
+              <p class="card-sub">พบทั้งหมด 7,050 แถว (0.0353%) ที่วันที่ส่งต่อมาก่อนวันที่รับเรื่อง (ทุกตัวอย่างเป็น -1 วัน) — คงแถวไว้ตามหลัก Lossless</p>
+            </div>
+            <span class="badge badge-warn">Keep + Flag Filter</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Complaint ID</th>
+                  <th>Date received</th>
+                  <th>Date sent</th>
+                  <th class="num">processing_days</th>
+                  <th>Product</th>
+                </tr>
+              </thead>
+              <tbody id="negativePdaysTable"></tbody>
+            </table>
+          </div>
+          <div class="callout callout-info" style="margin-top:12px;">
+            <strong>พจนานุกรมศัพท์เทคนิค (สำหรับผู้ใช้ทั่วไป — 3.5.3.2.4):</strong>
+            <code>IQR</code> = พิสัยควอไทล์ (Q3−Q1); <code>P95</code> = เปอร์เซ็นไทล์ที่ 95; <code>Z-score</code> = ค่าเบี่ยงเบนมาตรฐานจากค่าเฉลี่ย; <code>PK</code> = คีย์หลักไม่ซ้ำ (Complaint ID); <code>Lossless</code> = รักษาแถวครบ 100% ไม่ตัดทิ้ง
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EXPLORER & DRILL-DOWN ==================== -->
+    <section class="tab-panel" id="tab-explorer" role="tabpanel" hidden>
+      <div class="breadcrumb-bar">
+        <div class="breadcrumb">
+          <button type="button" class="btn-ghost" id="breadcrumbHomeBtn">ภาพรวม</button>
+          <span>/</span>
+          <strong>เจาะลึกข้อมูลและส่งออก</strong>
+          <span>/</span>
+          <span id="breadcrumbSubView">รายผลิตภัณฑ์ (21 หมวด)</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="backToOverviewBtn">← กลับหน้าภาพรวม</button>
+      </div>
+
+      <article class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <button type="button" class="chip-btn active" data-explorer-view="products">ผลิตภัณฑ์ (21)</button>
+            <button type="button" class="chip-btn" data-explorer-view="companies">บริษัท (Top 60 + อื่นๆ)</button>
+            <button type="button" class="chip-btn" data-explorer-view="states">รัฐ / พื้นที่ (64)</button>
+            <button type="button" class="chip-btn" data-explorer-view="samples">ตัวอย่างข้อมูลจริง (1,000 แถว)</button>
+          </div>
+          <div class="toolbar-right">
+            <input type="search" id="explorerSearchInput" class="input" style="width: 240px;" placeholder="ค้นหาชื่อผลิตภัณฑ์ บริษัท รัฐ หรือ ID..." />
+            <button type="button" class="btn btn-outline btn-sm" id="exportExplorerCsvBtn">ส่งออกตารางนี้ (CSV)</button>
+            <a class="btn btn-primary btn-sm" href="data/P04_sample.csv" download="P04_sample.csv">ดาวน์โหลด P04_sample.csv</a>
+          </div>
+        </div>
+
+        <div id="explorerStatusNote" class="callout callout-info" style="margin-bottom: 12px;"></div>
+
+        <!-- Product Drill-Down Drawer (shows Top Issues & Company Responses when a Product is selected) -->
+        <div id="productDrilldownCard" class="callout" style="margin-bottom: 14px;" hidden>
+          <div class="toolbar" style="margin-bottom: 8px;">
+            <strong id="productDrilldownTitle">รายละเอียดเจาะลึกผลิตภัณฑ์</strong>
+            <button type="button" class="btn-ghost" id="closeDrilldownBtn">ปิดรายละเอียด</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div>
+              <strong>Top 10 หัวข้อปัญหา (Issue):</strong>
+              <ul id="drilldownIssuesList" style="margin:6px 0 0; padding-left:18px; font-size:0.84rem;"></ul>
+            </div>
+            <div>
+              <strong>ผลการตอบกลับต่อผู้บริโภค (Company response):</strong>
+              <ul id="drilldownRespList" style="margin:6px 0 0; padding-left:18px; font-size:0.84rem;"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="explorerEmptyState" class="state-panel" hidden>
+          <p style="margin:0 0 10px; font-weight:700;">ไม่พบข้อมูลที่ตรงกับคำค้นหาหรือตัวกรองที่เลือก</p>
+          <p style="margin:0 0 14px; font-size:0.86rem; color:var(--text-muted);" id="explorerEmptyHint">ลองลบคำค้นหาหรือล้างตัวกรองเพื่อดูข้อมูลทั้งหมด</p>
+          <button type="button" class="btn btn-primary btn-sm" id="clearExplorerSearchBtn">ล้างคำค้นหาและตัวกรองทั้งหมด</button>
+        </div>
+
+        <div class="table-wrap" id="explorerTableWrap">
+          <table>
+            <thead id="explorerThead"></thead>
+            <tbody id="explorerTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="toolbar" style="margin-top: 12px; margin-bottom: 0;">
+          <div class="mono" style="font-size:0.82rem;" id="explorerCountLabel">แสดง 0 รายการ</div>
+          <div class="toolbar-right" id="explorerPagination">
+            <button type="button" class="btn btn-outline btn-sm" id="prevPageBtn">← ก่อนหน้า</button>
+            <span class="mono" style="font-size:0.82rem;" id="pageIndicator">หน้า 1 / 1</span>
+            <button type="button" class="btn btn-outline btn-sm" id="nextPageBtn">ถัดไป →</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 4: DATA QUALITY & DICTIONARY ==================== -->
+    <section class="tab-panel" id="tab-quality" role="tabpanel" hidden>
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">รายงานคุณภาพข้อมูล กระทบยอด (0 Drift) และพจนานุกรมข้อมูล 15 คอลัมน์</h2>
+          <p class="section-sub">เชื่อมโยงตรงกับ P04_DATA_CLEANING_REPORT.md และ P04_DATA_DICTIONARY.md ทุกตัวเลข</p>
+        </div>
+        <div class="toolbar-right no-print">
+          <button type="button" class="btn btn-primary btn-sm" id="exportDictCsvBtn">ส่งออก Data Dictionary (CSV)</button>
+        </div>
+      </div>
+
+      <!-- Before-After & Reconciliation (Criteria 3.5.1.1 & 3.5.1.2.4) -->
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">การตรวจสอบความถูกต้องก่อน–หลังคลีน (Pass 1 &amp; Pass 2)</h3>
+              <p class="card-sub">คลีนแบบ Lossless Streaming (456.89s) และตรวจซ้ำอิสระทั้งไฟล์ (127.31s)</p>
+            </div>
+            <span class="badge badge-pass">PASS 100%</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รายการตรวจสอบ</th>
+                  <th class="num">ก่อนคลีน</th>
+                  <th class="num">หลังคลีน</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="qualityBeforeAfterBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">ตารางกระทบยอดตรวจสอบอิสระ (Reconciliation — 0 Drift)</h3>
+              <p class="card-sub">เทียบค่าที่คำนวณใน Pass 1 กับผลตรวจจากไฟล์คลีนใน Pass 2 และ Cube</p>
+            </div>
+            <span class="badge badge-pass">Drift = 0</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รายการกระทบยอด</th>
+                  <th class="num">Pass 1</th>
+                  <th class="num">Pass 2 / Cube</th>
+                  <th class="num">ส่วนต่าง</th>
+                </tr>
+              </thead>
+              <tbody id="qualityReconBody"></tbody>
+            </table>
+          </div>
+          <div class="callout callout-info" style="margin-top:12px;">
+            <strong>การตรวจสอบโดเมนค่าเฉพาะ (3.5.1.1.3):</strong>
+            <code>ZIP code</code> ครบ 5 หลัก 18,714,668 แถว, ปกปิด <code>XX</code> 1,269,101 แถว, อื่นๆ 74 แถว (คงเป็นข้อความทั้งหมด);
+            <code>State</code> พบค่าพิเศษ <code>UNITED STATES MINOR OUTLYING ISLANDS</code> (1,699 แถว — เป็นดินแดนสหรัฐฯ จริงจึงคงไว้);
+            <code>FK/PK</code>: ชุดข้อมูลเป็นตารางเดี่ยว จึงตรวจสอบเอกลักษณ์ของ Primary Key (<code>Complaint ID</code> = 100% ไม่ซ้ำ).
+          </div>
+        </article>
+      </div>
+
+      <!-- 15-Column Data Dictionary -->
+      <article class="card" style="margin-top: 16px;">
+        <div class="toolbar">
+          <div>
+            <h3 class="card-title">พจนานุกรมข้อมูลฉบับสมบูรณ์ (15 คอลัมน์ — ตรงข้อมูลจริง 100%)</h3>
+            <p class="card-sub">พร้อมอัตรา Missing เฉพาะคอลัมน์และข้อยกเว้นเชิงโครงสร้างของฟิลด์ทางเลือก CFPB</p>
+          </div>
+          <input type="search" id="dictSearchInput" class="input" style="width: 240px;" placeholder="ค้นหาคอลัมน์หรือความหมาย..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>ชื่อคอลัมน์</th>
+                <th>ความหมาย</th>
+                <th>ชนิดข้อมูล</th>
+                <th>หน่วย / โดเมน</th>
+                <th class="num">Non-Null</th>
+                <th class="num">Missing (%)</th>
+                <th>ตัวอย่างค่าจริงและหมายเหตุเกณฑ์ ≤5%</th>
+              </tr>
+            </thead>
+            <tbody id="dictTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 5: QUICK GUIDE & PERFORMANCE ==================== -->
+    <section class="tab-panel" id="tab-guide" role="tabpanel" hidden>
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">คู่มือการใช้งานแบบ 1 หน้า และคอนโซลทดสอบมาตรฐานระบบ</h2>
+          <p class="section-sub">รองรับเกณฑ์ 3.5.4 (UX &amp; Error States), 3.5.5 (ใช้งานจริง &amp; สำรองออฟไลน์) และ 3.5.6 (ความเร็ว A ≤ 3s / B ≤ 1s)</p>
+        </div>
+      </div>
+
+      <!-- 1-Page Infographic Quick Guide (Criterion 3.5.5) -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Quick Guide 5 ขั้นตอนสำหรับคณะกรรมการ (ใช้งานได้ทันทีโดยไม่ต้องถามทีม)</h3>
+            <p class="card-sub">ใช้ได้ทั้งออนไลน์ (Vercel) และออฟไลน์สำรอง (ดับเบิลคลิก <code>run_local.bat</code> หรือ <code>run_local.ps1</code>)</p>
+          </div>
+          <span class="badge badge-pass">พร้อมใช้งาน 100%</span>
+        </div>
+
+        <div class="step-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <strong>เปิดระบบ / บัญชีทดสอบ</strong>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">เข้าลิงก์หรือรัน <code>run_local.bat</code> หน้าภาพรวมแสดง KPI ทันที หากต้องการตรวจบทบาทกด <em>สลับบัญชีทดสอบ</em> (<code>judge / skill59</code>)</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <strong>ตอบคำถามใน ≤ 3 คลิก</strong>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">ใช้แถบ <em>คำถามด่วน</em> หรือตัวกรองบนสุด (ปี, ผลิตภัณฑ์, ช่องทาง, Timely) เพื่อดูกราฟและ What–So What–Now What อัปเดตสด</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <strong>สำรวจสถิติ &amp; กระทบยอด</strong>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">ไปแท็บ 2 ดู Histogram + Boxplot 2 ตัวแปร, Heatmap, Scatter และแท็บ 4 ดูตารางกระทบยอด 0 Drift + Data Dictionary</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <strong>เจาะลึก &amp; ส่งออกข้อมูล</strong>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">ไปแท็บ 3 ค้นหา/เรียงลำดับรายผลิตภัณฑ์ บริษัท รัฐ หรือตัวอย่าง 1,000 แถว แล้วส่งออกเป็น CSV (UTF-8 BOM เปิด Excel ไทยไม่เพี้ยน)</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">5</div>
+            <strong>ตรวจสไลด์ &amp; ประสิทธิภาพ</strong>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">กดปุ่มทดสอบความเร็ว 3 รอบด้านล่างเพื่อตรวจเกณฑ์ A/B และเปิด <a href="slides.html"><code>slides.html</code></a> ดูสไลด์สรุปพร้อม Q&amp;A</p>
+          </div>
+        </div>
+      </article>
+
+      <div class="grid-2">
+        <!-- 3-Trial Performance Benchmark Console (Criterion 3.5.6) -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">ทดสอบประสิทธิภาพ 3 รอบ (เกณฑ์ A ≤ 3,000 ms · B ≤ 1,000 ms)</h3>
+              <p class="card-sub">วัดผลจริงจากการกรองข้อมูล สลับมิติ Drill-down และคำนวณกราฟซ้ำบนเบราว์เซอร์</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="runBenchmarkBtn">เริ่มทดสอบ 3 รอบ</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รายการทดสอบ</th>
+                  <th class="num">รอบที่ 1</th>
+                  <th class="num">รอบที่ 2</th>
+                  <th class="num">รอบที่ 3</th>
+                  <th class="num">มัธยฐาน</th>
+                  <th>ผลเทียบเกณฑ์</th>
+                </tr>
+              </thead>
+              <tbody id="benchmarkTableBody">
+                <tr>
+                  <td>A: โหลดหน้าแรกจน KPI/กราฟพร้อม</td>
+                  <td class="num mono" id="bmA1">—</td>
+                  <td class="num mono" id="bmA2">—</td>
+                  <td class="num mono" id="bmA3">—</td>
+                  <td class="num mono" id="bmAMed">—</td>
+                  <td id="bmAStatus"><span class="badge badge-info">พร้อมวัด</span></td>
+                </tr>
+                <tr>
+                  <td>B1: กรองข้อมูล (Product + Year)</td>
+                  <td class="num mono" id="bmB1_1">—</td>
+                  <td class="num mono" id="bmB1_2">—</td>
+                  <td class="num mono" id="bmB1_3">—</td>
+                  <td class="num mono" id="bmB1Med">—</td>
+                  <td id="bmB1Status"><span class="badge badge-info">รอกดทดสอบ</span></td>
+                </tr>
+                <tr>
+                  <td>B2: สลับมุมมอง + Drill-down + Reset</td>
+                  <td class="num mono" id="bmB2_1">—</td>
+                  <td class="num mono" id="bmB2_2">—</td>
+                  <td class="num mono" id="bmB2_3">—</td>
+                  <td class="num mono" id="bmB2Med">—</td>
+                  <td id="bmB2Status"><span class="badge badge-info">รอกดทดสอบ</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-info" style="margin-top:12px;">
+            <strong>สถาปัตยกรรมรองรับความเร็ว (3.5.6 เต็ม 5 คะแนน):</strong>
+            (1) <em>Pre-aggregated Exact Cubes:</em> ยุบรวมไฟล์ 6.07 GB (19.99M แถว) ผ่าน Python Streaming 1 รอบเป็น JSON ขนาดกะทัดรัด (~650 KB) โดยไม่สูญเสียความแม่นยำ (0 Drift);
+            (2) <em>Local Vendored ECharts &amp; Zero Blocking Gate:</em> โหลด Chart engine จากเครื่องโดยตรงและแสดง KPI ทันทีโดยไม่คอยเครือข่ายภายนอก;
+            (3) <em>In-Memory Typed Loop:</em> ตัวกรองทุกตัวคำนวณในหน่วยความจำหลัก &lt; 20 ms และอัปเดตวิดเจ็ตแบบ Batch เพื่อลด Reflow.
+          </div>
+        </article>
+
+        <!-- Safe System State Tester (Criterion 3.5.4.2) -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">จำลองสถานะระบบและการกู้คืน (เกณฑ์ 3.5.4.2)</h3>
+              <p class="card-sub">ทดสอบการแสดงผล Loading / Empty / Error อย่างปลอดภัยโดยไม่กระทบข้อมูลจริงที่ส่งตรวจ</p>
+            </div>
+            <span class="badge badge-pass">Safe Sandbox</span>
+          </div>
+
+          <div class="toolbar">
+            <button type="button" class="btn btn-outline btn-sm" id="simLoadingBtn">1. จำลองสถานะกำลังโหลด</button>
+            <button type="button" class="btn btn-outline btn-sm" id="simEmptyBtn">2. จำลองกรองไม่พบข้อมูล</button>
+            <button type="button" class="btn btn-outline btn-sm" id="simErrorBtn">3. จำลองข้อผิดพลาด + รีเซ็ต</button>
+          </div>
+
+          <div id="statePreviewBox" class="state-panel">
+            <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">กดปุ่มด้านบนเพื่อตรวจดูพฤติกรรมข้อความสถานะและปุ่มแก้ไข/รีเซ็ตของระบบ</p>
+          </div>
+
+          <div class="callout" style="margin-top:12px;">
+            <strong>คำสั่งทำซ้ำได้ตั้งแต่ข้อมูลต้นทาง (Reproducibility — 3.5.1.3.2):</strong>
+            <div class="mono" style="font-size:0.78rem; margin-top:6px; word-break:break-all;">
+              python "C:\Ai-udon l\scripts\clean_and_verify_p04.py"<br />
+              python "C:\Ai-udon l\scripts\build_p04_cubes.py"<br />
+              python "C:\Ai-udon l\scripts\verify_dashboard_e2e.py"
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Optional Judge Account Switcher Modal (Criterion 3.5.5) -->
+  <div id="accountModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" hidden>
+    <div class="modal-card">
+      <div class="toolbar" style="margin-bottom: 10px;">
+        <h3 id="accountModalTitle" style="margin:0; font-size:1.05rem;">สลับบัญชีทดสอบระบบ (Criterion 3.5.5)</h3>
+        <button type="button" class="btn-ghost" id="closeAccountModalBtn">ปิด</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin:0 0 12px;">
+        แดชบอร์ดเปิดให้ตรวจดูผลทันทีเพื่อให้โหลดหน้าแรก ≤ 3 วินาที และสามารถสลับบทบาทด้วยบัญชีทดสอบมาตรฐานได้ด้านล่าง:
+      </p>
+
+      <div class="callout callout-info" style="margin-bottom: 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span><strong>กรรมการตัดสิน:</strong> <code>judge</code> / <code>skill59</code></span>
+          <button type="button" class="chip-btn" data-fill-account="judge">กรอกบัญชีนี้</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span><strong>นักวิเคราะห์ข้อมูล:</strong> <code>analyst</code> / <code>skill59</code></span>
+          <button type="button" class="chip-btn" data-fill-account="analyst">กรอกบัญชีนี้</button>
+        </div>
+      </div>
+
+      <form id="accountForm">
+        <div class="field-group" style="margin-bottom: 10px;">
+          <label class="field-label" for="modalUser">ชื่อผู้ใช้งาน (Username)</label>
+          <input id="modalUser" class="input" type="text" value="judge" required />
+        </div>
+        <div class="field-group" style="margin-bottom: 10px;">
+          <label class="field-label" for="modalPass">รหัสผ่าน (Password)</label>
+          <input id="modalPass" class="input" type="password" value="skill59" required />
+        </div>
+        <div id="modalLoginError" class="callout callout-danger" style="margin-bottom:10px; padding:8px 10px;" hidden></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">ยืนยันสลับบทบาท</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>ที่มาข้อมูล:</strong> CFPB Consumer Complaint Database (P04.csv) · ช่วงข้อมูล 2011-12-01 ถึง 2026-12-19 · เวอร์ชัน v1.0-cleaned
+      </div>
+      <div>
+        ตรวจสอบย้อนกลับได้ครบ 19,988,450 แถว (0 Drift) · โครงการ AI-Udon-l (รายการที่ 59 ระดับ ปวช.)
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

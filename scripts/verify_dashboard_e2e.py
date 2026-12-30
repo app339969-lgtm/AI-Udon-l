@@ -314,16 +314,25 @@ def run_e2e() -> dict:
                     wait_until(cdp, "document.getElementById('kpiTotalComplaints').textContent === '19,988,450'")
                     filter_trials_ms.append(round((time.perf_counter() - ft0) * 1000, 1))
 
-                    # Check EDA tab & all 7 EDA charts
+                    # Check EDA tab & all 7 EDA charts + WSN strips
                     cdp.eval_js("document.querySelector('[data-tab=\"eda\"]').click()")
                     time.sleep(0.15)
+                    assert cdp.eval_js("document.getElementById('tabBreadcrumbBar').hidden") is False
+                    eda_wsn_ok = cdp.eval_js(
+                        "['wsnStats','wsnHistPdays','wsnBoxplots','wsnHistYear','wsnStratified','wsnHeatmap','wsnScatter','wsnMissing','wsnNegDays']"
+                        ".every(id => document.getElementById(id) && document.getElementById(id).textContent.includes('WHAT'))"
+                    )
+                    assert eda_wsn_ok, "Missing What->So What->Now What strip on EDA tab"
                     eda_canvases = cdp.eval_js(
                         "['chartHistPdays','chartBoxplotBoth','chartHistYear','chartStratified','chartHeatmap','chartScatter','chartMissingPatterns']"
                         ".map(id => { const c = document.querySelector('#'+id+' canvas'); return c ? [c.width, c.height] : null; })"
                     )
                     assert all(c and c[0] > 0 and c[1] > 0 for c in eda_canvases), f"Broken EDA canvas: {eda_canvases}"
 
-                    # Check Explorer tab + Sample CSV + Empty State + Reset
+                    # Check Explorer tab + Unified Breadcrumb history back + Sample CSV + Empty State + Reset
+                    cdp.eval_js("document.querySelector('[data-tab=\"explorer\"]').click()")
+                    cdp.eval_js("document.getElementById('navBackBtn').click()")
+                    assert cdp.eval_js("document.getElementById('tab-eda').hidden") is False, "Breadcrumb back button failed"
                     cdp.eval_js("document.querySelector('[data-tab=\"explorer\"]').click()")
                     cdp.eval_js("document.querySelector('[data-explorer-view=\"samples\"]').click()")
                     wait_until(cdp, "document.querySelectorAll('#explorerTbody tr').length === 15", timeout=5.0)
@@ -337,15 +346,25 @@ def run_e2e() -> dict:
                     dict_rows = cdp.eval_js("document.querySelectorAll('#dictTableBody tr').length")
                     assert dict_rows == 15, f"Expected 15 dict rows, got {dict_rows}"
 
-                    # Check Guide tab & in-app benchmark + state simulator
+                    # Check Guide tab, SVG Infographic, monthly filter sync & in-app benchmark + state simulator
                     cdp.eval_js("document.querySelector('[data-tab=\"guide\"]').click()")
+                    has_info_svg = cdp.eval_js("Boolean(document.getElementById('infographicPosterSvg'))")
+                    assert has_info_svg, "Missing visual SVG Infographic User Manual on guide tab"
+                    has_info_dl = cdp.eval_js("Boolean(document.querySelector('a[href=\"P04_Infographic_User_Manual.png\"]'))")
+                    assert has_info_dl, "Missing Infographic PNG download button"
                     bm = cdp.eval_js("window.__runBenchmark()")
                     cdp.eval_js("document.getElementById('simErrorBtn').click()")
                     sim_ok = cdp.eval_js("document.getElementById('statePreviewBox').textContent.includes('ลองใหม่')")
                     assert sim_ok, "Error simulator failed"
 
-                    # Layout horizontal overflow check at 1366x768 & 1920x1080
+                    # Layout horizontal overflow check + Monthly Trend year-range sync
                     cdp.eval_js("document.querySelector('[data-tab=\"overview\"]').click()")
+                    cdp.eval_js("document.querySelector('[data-trend-mode=\"monthly\"]').click()")
+                    cdp.eval_js("document.querySelector('[data-preset=\"surge\"]').click()")
+                    surge_sub = cdp.eval_js("document.getElementById('trendChartSub').textContent")
+                    assert "2023–2026" in surge_sub, f"Monthly trend did not sync with year filter: {surge_sub}"
+                    cdp.eval_js("document.getElementById('resetFiltersBtn').click()")
+                    cdp.eval_js("document.querySelector('[data-trend-mode=\"yearly\"]').click()")
                     overflow_1366 = cdp.eval_js("document.documentElement.scrollWidth > window.innerWidth")
                     cdp.call("Emulation.setDeviceMetricsOverride", {
                         "width": 1920, "height": 1080, "deviceScaleFactor": 1, "mobile": False
@@ -386,6 +405,11 @@ def run_e2e() -> dict:
             assert pdf_resp.status == 200
             pdf_head = pdf_resp.read(8)
             assert pdf_head.startswith(b"%PDF-"), "Served file is not valid PDF"
+
+        with urllib.request.urlopen(f"{base_url}/P04_Infographic_User_Manual.png", timeout=5) as png_resp:
+            assert png_resp.status == 200
+            png_head = png_resp.read(8)
+            assert png_head.startswith(b"\x89PNG\r\n\x1a\n"), "Served infographic is not valid PNG"
 
         assert not console_errors, f"Console errors: {console_errors}"
         assert not failed_requests, f"Failed network requests: {failed_requests}"

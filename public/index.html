@@ -6,7 +6,6 @@
   <title>รายการที่ 59 | แดชบอร์ดวิเคราะห์ข้อมูล CFPB P04 (19,988,450 แถว)</title>
   <meta name="description" content="ระบบวิเคราะห์และสื่อสารข้อมูลชุด P04: CFPB Consumer Complaint Database ครบถ้วน 19,988,450 แถว 15 คอลัมน์ แบบ Lossless 100% ตามเกณฑ์การแข่งขันรายการที่ 59 ระดับ ปวช." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232563eb'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-size='28' font-weight='bold'>59</text></svg>" />
-  <!-- Non-blocking typography polish (instant system fallback when offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -15,7 +14,7 @@
   <script src="js/app.js" type="module" defer></script>
 </head>
 <body>
-  <!-- Top Header & Navigation -->
+  <!-- Compact Executive Aurora Header & Navigation -->
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand-row">
@@ -34,18 +33,19 @@
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           บัญชี: คณะกรรมการตัดสิน (judge)
         </span>
-        <button type="button" class="btn btn-outline btn-sm" id="openAccountModalBtn">สลับบัญชีทดสอบ</button>
+        <button type="button" class="btn btn-outline btn-sm" id="openAccountModalBtn">สลับบัญชี</button>
         <a class="btn btn-outline btn-sm" href="slides.html">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          สไลด์นำเสนอ (Day 2)
+          สไลด์ (Day 2)
         </a>
         <a class="btn btn-outline btn-sm" href="P04_Presentation_16x9.pdf" download="P04_Presentation_16x9.pdf">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          ดาวน์โหลดสไลด์ PDF
+          โหลด PDF
         </a>
+        <button type="button" class="btn btn-outline btn-sm" id="openInfographicBtn">อินโฟกราฟิก</button>
         <button type="button" class="btn btn-primary btn-sm" id="printPageBtn">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          พิมพ์ / PDF
+          พิมพ์
         </button>
       </div>
     </div>
@@ -70,7 +70,7 @@
         </button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="guide" type="button">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          5. คู่มือและวัดความเร็ว
+          5. คู่มืออินโฟกราฟิกและวัดความเร็ว
         </button>
       </div>
     </nav>
@@ -93,7 +93,7 @@
     </div>
   </div>
 
-  <!-- Sticky Global Filter Bar -->
+  <!-- Sticky Glass Global Filter Dock -->
   <section class="filter-bar no-print" id="globalFilterBar" aria-label="ตัวกรองข้อมูลหลัก">
     <div class="container filter-inner">
       <div class="filter-controls">
@@ -142,6 +142,20 @@
 
   <!-- Main Content -->
   <main class="container main-content" id="mainContainer">
+    <!-- Unified Breadcrumb + History Back Bar (Criterion 3.5.4.1.3) -->
+    <div id="tabBreadcrumbBar" class="breadcrumb-bar no-print" hidden>
+      <div class="breadcrumb">
+        <button type="button" class="btn-ghost" id="navHomeBtn">⌂ หน้าแรก (ภาพรวม)</button>
+        <span>›</span>
+        <strong id="tabBreadcrumbTrail">สถิติเชิงสำรวจและการกระจาย (EDA)</strong>
+        <span id="tabBreadcrumbSubSep" hidden>›</span>
+        <span id="breadcrumbSubView" hidden>รายผลิตภัณฑ์ (21 หมวด)</span>
+      </div>
+      <div class="toolbar-right">
+        <button type="button" class="btn btn-outline btn-sm" id="navBackBtn">← กลับหน้าก่อนหน้า</button>
+      </div>
+    </div>
+
     <div id="systemStateContainer" hidden></div>
 
     <!-- ==================== TAB 1: OVERVIEW & INSIGHTS ==================== -->
@@ -150,7 +164,7 @@
         <div>
           <h2 class="section-title">ภาพรวมข้อร้องเรียนผู้บริโภคทางการเงิน (CFPB P04)</h2>
           <p class="section-sub">
-            คำนวณสดจาก Pre-aggregated Cube ของข้อมูลหลังคลีนครบ 19,988,450 แถว (คลิกแท่งกราฟหรือการ์ดเพื่อเจาะลึกได้ทันที)
+            คำนวณสดจาก Pre-aggregated Cube ของข้อมูลหลังคลีนครบ 19,988,450 แถว (คลิกจุดหรือแท่งกราฟเพื่อกรองและเจาะลึกได้ทันที)
           </p>
         </div>
         <div class="toolbar-right no-print">
@@ -159,7 +173,7 @@
         </div>
       </div>
 
-      <!-- 5 Executive KPI Cards with SVG Icons & Progress Meters -->
+      <!-- 5 Executive KPI Cards with Micro Sparklines & Progress Rings -->
       <div class="kpi-grid">
         <article class="kpi-card accent-blue">
           <div class="kpi-top">
@@ -168,7 +182,10 @@
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             </div>
           </div>
-          <div class="kpi-value" id="kpiTotalComplaints">19,988,450</div>
+          <div class="kpi-main-row">
+            <div class="kpi-value" id="kpiTotalComplaints">19,988,450</div>
+            <div class="kpi-spark" id="kpiTrendSpark" aria-hidden="true"></div>
+          </div>
           <div class="kpi-meter"><div class="kpi-meter-fill" id="kpiShareBar" style="width:100%"></div></div>
           <div class="kpi-meta" id="kpiTotalShare">100.00% ของฐานข้อมูลทั้งหมด (19,988,450 แถว)</div>
         </article>
@@ -180,7 +197,10 @@
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </div>
           </div>
-          <div class="kpi-value" id="kpiTimelyPct">99.41%</div>
+          <div class="kpi-main-row">
+            <div class="kpi-value" id="kpiTimelyPct">99.41%</div>
+            <div class="kpi-spark" id="kpiTimelyRing" aria-hidden="true"></div>
+          </div>
           <div class="kpi-meter"><div class="kpi-meter-fill emerald" id="kpiTimelyBar" style="width:99.41%"></div></div>
           <div class="kpi-meta" id="kpiTimelyDetail">Yes: 19,871,335 | ล่าช้า (No): 117,115</div>
         </article>
@@ -192,9 +212,12 @@
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
             </div>
           </div>
-          <div class="kpi-value" id="kpiProcDays">0.58 / 0 วัน</div>
+          <div class="kpi-main-row">
+            <div class="kpi-value" id="kpiProcDays">0.58 / 0 วัน</div>
+            <span class="badge badge-info">P95 = 1d</span>
+          </div>
           <div class="kpi-meter"><div class="kpi-meter-fill" style="width:94.22%"></div></div>
-          <div class="kpi-meta" id="kpiProcDetail">เฉลี่ย 0.58 วัน · มัธยฐาน 0 วัน · P95 = 1 วัน</div>
+          <div class="kpi-meta" id="kpiProcDetail">เฉลี่ย 0.58 · มัธยฐาน 0 · 94.22% ส่งวันเดียวกัน</div>
         </article>
 
         <article class="kpi-card accent-amber">
@@ -204,7 +227,10 @@
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             </div>
           </div>
-          <div class="kpi-value" id="kpiAnomalies">99,798 / 7,050</div>
+          <div class="kpi-main-row">
+            <div class="kpi-value" id="kpiAnomalies">99,798 / 7,050</div>
+            <span class="badge badge-warn">Flagged</span>
+          </div>
           <div class="kpi-meter"><div class="kpi-meter-fill amber" id="kpiAnomalyBar" style="width:12%"></div></div>
           <div class="kpi-meta" id="kpiAnomaliesDetail">&gt;30 วัน: 0.50% | &lt;0 วัน (-1 วัน): 0.035%</div>
         </article>
@@ -216,10 +242,38 @@
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             </div>
           </div>
-          <div class="kpi-value">90.23%</div>
+          <div class="kpi-main-row">
+            <div class="kpi-value">90.23%</div>
+            <div class="kpi-spark" id="kpiQualityRing" aria-hidden="true"></div>
+          </div>
           <div class="kpi-meter"><div class="kpi-meter-fill emerald" style="width:90.23%"></div></div>
           <div class="kpi-meta">PK (Complaint ID) ไม่ซ้ำ 100.00% · ส่วนต่าง 0 แถว</div>
         </article>
+      </div>
+
+      <!-- Executive Quick Story Strip (1-Click Jumps to Evidence) -->
+      <div class="exec-story-banner no-print">
+        <div class="story-pill-card">
+          <div>
+            <div class="story-kicker">สัญญาณ 1 · การเติบโต</div>
+            <div class="story-text">ปี 2026* แตะ 7.31 ล้านเรื่อง (+16x หลังปี 2020)</div>
+          </div>
+          <button type="button" class="chip-btn" data-jump-preset="surge">ดูช่วงพุ่งสูง</button>
+        </div>
+        <div class="story-pill-card warn">
+          <div>
+            <div class="story-kicker">สัญญาณ 2 · ความต่างแบบแบ่งชั้น</div>
+            <div class="story-text">Debt Collection ตอบทันเวลาเพียง 96.48% (ต่ำกว่าค่าเฉลี่ย)</div>
+          </div>
+          <button type="button" class="chip-btn" data-jump-tab="eda">ดูกราฟ SLA →</button>
+        </div>
+        <div class="story-pill-card emerald">
+          <div>
+            <div class="story-kicker">สัญญาณ 3 · กระทบยอด &amp; ความเร็ว</div>
+            <div class="story-text">ตรวจสอบซ้ำ 2 รอบ = 0 Drift · โหลดเร็ว ~0.4 วินาที</div>
+          </div>
+          <button type="button" class="chip-btn" data-jump-tab="quality">ดูหลักฐาน →</button>
+        </div>
       </div>
 
       <!-- Row 1 Charts -->
@@ -232,7 +286,7 @@
             </div>
             <div class="toolbar-right no-print">
               <button type="button" class="chip-btn active" data-trend-mode="yearly">รายปี (ตามตัวกรอง)</button>
-              <button type="button" class="chip-btn" data-trend-mode="monthly">รายเดือน (181 เดือน*)</button>
+              <button type="button" class="chip-btn" data-trend-mode="monthly">รายเดือน (ตามช่วงปี*)</button>
             </div>
           </div>
           <div id="chartTrend" class="chart-box" aria-label="กราฟเส้นแนวโน้มข้อร้องเรียนตามช่วงเวลา"></div>
@@ -305,7 +359,7 @@
       <div class="section-header">
         <div>
           <h2 class="section-title">การสำรวจข้อมูล สถิติเชิงพรรณนา และการกระจายตัว (EDA)</h2>
-          <p class="section-sub">ครอบคลุมสถิติสรุป Histogram + Boxplot อย่างน้อย 2 ตัวแปร, Correlation Heatmap, Scatter Plot, Stratified Analysis และ Missingness Patterns</p>
+          <p class="section-sub">ครบถ้วนตามเกณฑ์ 3.5.2–3.5.3: สถิติสรุป, Histogram + Boxplot 2 ตัวแปร, Heatmap, Scatter Plot, Stratified Analysis และ Missingness Patterns</p>
         </div>
       </div>
 
@@ -339,6 +393,7 @@
             <tbody id="edaStatsBody"></tbody>
           </table>
         </div>
+        <div class="wsn-box" id="wsnStats"></div>
       </article>
 
       <div class="grid-2">
@@ -353,10 +408,16 @@
               <button type="button" class="chip-btn" id="pdaysScaleLinBtn">Linear</button>
             </div>
           </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span> &lt; 0 วัน (เวลาติดลบผิดปกติ)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span> 0–30 วัน (ช่วงปกติ · P95 = 1 วัน)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span> &gt; 30 วัน (กลุ่มหางยาว 99,798 เรื่อง)</span>
+          </div>
           <div id="chartHistPdays" class="chart-box" aria-label="Histogram ระยะเวลาส่งต่อเรื่อง"></div>
           <div class="callout callout-info" style="margin-top:8px;">
-            <strong>หมายเหตุการแปลงสเกล:</strong> เมื่อเปิด Log Scale เพื่อให้อ่านกลุ่มหางยาว (31–365+ วัน) ได้ชัดเจน แกนตั้งแสดงผลแบบ <code>log10</code> เนื่องจาก 94.22% ของข้อมูลกระจุกอยู่ที่ <code>0 วัน</code> (สามารถสลับดูแบบ Linear ได้ทันที)
+            <strong>หมายเหตุการแปลงสเกล:</strong> แกนตั้งใช้สเกล <code>log10</code> เพื่อให้อ่านกลุ่มหางยาว (31–365+ วัน) ได้ชัดเจน เนื่องจาก 94.22% กระจุกอยู่ที่ <code>0 วัน</code> (สลับดูแบบ Linear ได้ทันที)
           </div>
+          <div class="wsn-box" id="wsnHistPdays"></div>
         </article>
 
         <article class="card">
@@ -366,6 +427,10 @@
               <p class="card-sub">เปรียบเทียบ [Min, Q1, Median, Q3, Max] ของ processing_days (วัน) และ received_year (ปี ค.ศ.)</p>
             </div>
             <span class="badge badge-warn">IQR = 0 สำหรับ processing_days</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span> แกนซ้าย: processing_days (วัน · Max 1,962)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span> แกนขวา: received_year (ปี 2011–2026)</span>
           </div>
           <div id="chartBoxplotBoth" class="chart-box" aria-label="Boxplot การกระจายตัวของ processing_days และ received_year"></div>
           <div class="wsn-box" id="wsnBoxplots"></div>
@@ -377,22 +442,29 @@
           <div class="card-head">
             <div>
               <h3 class="card-title">การกระจายตัวที่ 2: ปีที่รับข้อร้องเรียน (received_year) — Histogram</h3>
-              <p class="card-sub">แสดงการเบ้ซ้าย (Left-skewed: ข้อมูล 75% อยู่ระหว่างปี 2024–2026) · Median = 2025</p>
+              <p class="card-sub">แสดงการเบ้ซ้าย (Left-skewed: ข้อมูล 75% เกิดในช่วงปี 2024–2026) · เส้นประ = Median (2025)</p>
             </div>
             <span class="badge badge-info">ตัวแปรที่ 2</span>
           </div>
           <div id="chartHistYear" class="chart-box" aria-label="Histogram ปีที่รับข้อร้องเรียน"></div>
+          <div class="wsn-box" id="wsnHistYear"></div>
         </article>
 
         <article class="card">
           <div class="card-head">
             <div>
               <h3 class="card-title">การเปรียบเทียบแบบแบ่งชั้น (Stratified): Top 8 ผลิตภัณฑ์ × อัตราตอบทันเวลา (%)</h3>
-              <p class="card-sub">แสดงค่าฐานนับ (n) กำกับทุกหมวด · แกน Y เริ่มจาก 90%–100% (แจ้งตัดแกนชัดเจนเพื่อเทียบส่วนต่าง)</p>
+              <p class="card-sub">แสดงฐานนับ (n) และเส้นประค่าเฉลี่ยขอบเขต · แกน Y 90%–100% (แจ้งตัดแกนชัดเจนเพื่อเทียบส่วนต่าง)</p>
             </div>
             <span class="badge badge-warn">แกน Y: 90–100%</span>
           </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span> ≥ 99%</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span> 97%–98.9%</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span> &lt; 97% (ต้องเร่งกำกับ SLA)</span>
+          </div>
           <div id="chartStratified" class="chart-box" aria-label="กราฟเปรียบเทียบอัตราตอบกลับทันเวลาตามกลุ่มผลิตภัณฑ์"></div>
+          <div class="wsn-box" id="wsnStratified"></div>
         </article>
       </div>
 
@@ -406,6 +478,7 @@
             <span class="badge badge-info">ข้อมูลเต็ม 19.99M</span>
           </div>
           <div id="chartHeatmap" class="chart-box-tall" aria-label="Heatmap สหสัมพันธ์ของตัวแปร"></div>
+          <div class="wsn-box" id="wsnHeatmap"></div>
         </article>
 
         <article class="card">
@@ -416,7 +489,13 @@
             </div>
             <span class="badge badge-info" id="scatterCorrBadge">r = —</span>
           </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span> Timely ≥ 98%</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span> 95%–97.9%</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span> &lt; 95% (กลุ่มเสี่ยง SLA)</span>
+          </div>
           <div id="chartScatter" class="chart-box-tall" aria-label="Scatter Plot ปริมาณข้อร้องเรียนกับอัตราตอบทันเวลา"></div>
+          <div class="wsn-box" id="wsnScatter"></div>
         </article>
       </div>
 
@@ -430,9 +509,7 @@
             <span class="badge badge-pass">ไม่เติม 0 ทดแทน</span>
           </div>
           <div id="chartMissingPatterns" class="chart-box" aria-label="กราฟรูปแบบการขาดหายร่วมกันของข้อมูล"></div>
-          <div class="callout" style="margin-top:8px;">
-            <strong>ผลต่อ Insight (3.5.2.3.3):</strong> กว่า 90.84% ของรูปแบบขาดหายกระจุกตัวเฉพาะ <code>Tags</code> และ <code>Company public response</code> ซึ่งเป็นฟิลด์ทางเลือก ไม่กระทบความแม่นยำของยอดร้องเรียน ผลิตภัณฑ์ บริษัท หรือ SLA หลัก
-          </div>
+          <div class="wsn-box" id="wsnMissing"></div>
         </article>
 
         <article class="card">
@@ -457,6 +534,7 @@
               <tbody id="negativePdaysTable"></tbody>
             </table>
           </div>
+          <div class="wsn-box" id="wsnNegDays"></div>
           <div class="callout callout-info" style="margin-top:12px;">
             <strong>พจนานุกรมศัพท์เทคนิค (สำหรับผู้ใช้ทั่วไป — 3.5.3.2.4):</strong>
             <code>IQR</code> = พิสัยควอไทล์ (Q3−Q1); <code>P95</code> = เปอร์เซ็นไทล์ที่ 95; <code>Z-score</code> = ค่าเบี่ยงเบนมาตรฐานจากค่าเฉลี่ย; <code>PK</code> = คีย์หลักไม่ซ้ำ (Complaint ID); <code>Lossless</code> = รักษาแถวครบ 100% ไม่ตัดทิ้ง
@@ -467,17 +545,6 @@
 
     <!-- ==================== TAB 3: EXPLORER & DRILL-DOWN ==================== -->
     <section class="tab-panel" id="tab-explorer" role="tabpanel" hidden>
-      <div class="breadcrumb-bar">
-        <div class="breadcrumb">
-          <button type="button" class="btn-ghost" id="breadcrumbHomeBtn">ภาพรวม</button>
-          <span>/</span>
-          <strong>เจาะลึกข้อมูลและส่งออก</strong>
-          <span>/</span>
-          <span id="breadcrumbSubView">รายผลิตภัณฑ์ (21 หมวด)</span>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" id="backToOverviewBtn">← กลับหน้าภาพรวม</button>
-      </div>
-
       <article class="card">
         <div class="toolbar">
           <div class="toolbar-left">
@@ -630,49 +697,200 @@
       </article>
     </section>
 
-    <!-- ==================== TAB 5: QUICK GUIDE & PERFORMANCE ==================== -->
+    <!-- ==================== TAB 5: INFOGRAPHIC USER MANUAL & BENCHMARK ==================== -->
     <section class="tab-panel" id="tab-guide" role="tabpanel" hidden>
       <div class="section-header">
         <div>
-          <h2 class="section-title">คู่มือการใช้งานแบบ 1 หน้า และคอนโซลทดสอบมาตรฐานระบบ</h2>
-          <p class="section-sub">รองรับเกณฑ์ 3.5.4 (UX &amp; Error States), 3.5.5 (ใช้งานจริง &amp; สำรองออฟไลน์) และ 3.5.6 (ความเร็ว A ≤ 3s / B ≤ 1s)</p>
+          <h2 class="section-title">อินโฟกราฟิกคู่มือการใช้งาน และคอนโซลทดสอบมาตรฐานระบบ</h2>
+          <p class="section-sub">รองรับเกณฑ์ 3.2.1.5(2) (Infographic User Manual), 3.5.4 (UX &amp; Error States), 3.5.5 (ใช้งานจริง &amp; สำรองออฟไลน์) และ 3.5.6 (ความเร็ว A ≤ 3s / B ≤ 1s)</p>
+        </div>
+        <div class="toolbar-right no-print">
+          <a class="btn btn-primary btn-sm" href="P04_Infographic_User_Manual.png" download="P04_Infographic_User_Manual.png">ดาวน์โหลดภาพอินโฟกราฟิก (PNG)</a>
+          <a class="btn btn-outline btn-sm" href="P04_Presentation_16x9.pdf" download="P04_Presentation_16x9.pdf">ดาวน์โหลดสไลด์ PDF (15 หน้า)</a>
         </div>
       </div>
 
+      <!-- Bespoke Visual SVG Infographic User Manual (Rubric 3.2.1.5(2) & 3.5.5) -->
       <article class="card">
         <div class="card-head">
           <div>
-            <h3 class="card-title">Quick Guide 5 ขั้นตอนสำหรับคณะกรรมการ (ใช้งานได้ทันทีโดยไม่ต้องถามทีม)</h3>
-            <p class="card-sub">ใช้ได้ทั้งออนไลน์ (Vercel) และออฟไลน์สำรอง (ดับเบิลคลิก <code>run_local.bat</code> หรือ <code>run_local.ps1</code>)</p>
+            <h3 class="card-title">เอกสารอินโฟกราฟิกคู่มือการใช้งานระบบ (Infographic User Manual)</h3>
+            <p class="card-sub">สรุปแนวคิดการวิเคราะห์ 5 ขั้นตอนใช้งานสำหรับผู้ใช้ทั่วไป และระบบสำรองออฟไลน์ 100% ในหน้าเดียว</p>
           </div>
-          <span class="badge badge-pass">พร้อมใช้งาน 100%</span>
+          <span class="badge badge-pass">เกณฑ์ 3.2.1.5(2) &amp; 3.5.5 ครบ 100%</span>
+        </div>
+
+        <div class="infographic-frame">
+          <svg id="infographicPosterSvg" class="infographic-svg" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="อินโฟกราฟิกคู่มือการใช้งานระบบวิเคราะห์ข้อร้องเรียน CFPB P04">
+            <defs>
+              <linearGradient id="igHeader" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#1d4ed8"/>
+                <stop offset="55%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+              <linearGradient id="igBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8fbff"/>
+                <stop offset="100%" stop-color="#ffffff"/>
+              </linearGradient>
+            </defs>
+            <rect width="1280" height="720" rx="16" fill="url(#igBg)"/>
+            <!-- Top Header Banner -->
+            <rect x="24" y="20" width="1232" height="106" rx="16" fill="url(#igHeader)"/>
+            <rect x="44" y="38" width="68" height="68" rx="16" fill="#ffffff" fill-opacity="0.18"/>
+            <text x="78" y="83" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="30" font-weight="800">59</text>
+            <text x="132" y="60" fill="#dbeafe" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="14" font-weight="700">อินโฟกราฟิกคู่มือการใช้งาน (INFOGRAPHIC USER MANUAL) · เกณฑ์รายการที่ 59 ระดับ ปวช.</text>
+            <text x="132" y="92" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="25" font-weight="800">คู่มือสำรวจข้อมูล CFPB P04 (19,988,450 แถว · 0 Drift) ใน 5 ขั้นตอน</text>
+            <rect x="1032" y="46" width="204" height="52" rx="26" fill="#ffffff" fill-opacity="0.18"/>
+            <text x="1134" y="69" text-anchor="middle" fill="#ecfdf5" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">บัญชีทดสอบ (ไม่ต้องล็อกอิน)</text>
+            <text x="1134" y="90" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, Consolas, monospace" font-size="15" font-weight="800">judge / skill59</text>
+
+            <!-- Data Integrity Summary Strip -->
+            <rect x="24" y="142" width="295" height="84" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
+            <rect x="24" y="142" width="295" height="5" rx="2.5" fill="#2563eb"/>
+            <text x="42" y="169" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">1. ฐานข้อมูลครบถ้วน (Lossless)</text>
+            <text x="42" y="200" fill="#0f172a" font-family="JetBrains Mono, Segoe UI, sans-serif" font-size="24" font-weight="800">19,988,450 แถว</text>
+            <text x="42" y="218" fill="#64748b" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12">6.07 GB · 15 คอลัมน์ · 0 แถวตกหล่น</text>
+
+            <rect x="336" y="142" width="295" height="84" rx="12" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+            <rect x="336" y="142" width="295" height="5" rx="2.5" fill="#059669"/>
+            <text x="354" y="169" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">2. ความถูกต้องหลังคลีน 2 รอบ</text>
+            <text x="354" y="200" fill="#059669" font-family="JetBrains Mono, Segoe UI, sans-serif" font-size="24" font-weight="800">0 Drift · 100% PK</text>
+            <text x="354" y="218" fill="#64748b" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12">ไม่ลบ Tags 95.73% · ติดธง -1 วัน (7,050 แถว)</text>
+
+            <rect x="648" y="142" width="295" height="84" rx="12" fill="#ffffff" stroke="#fde68a" stroke-width="1.5"/>
+            <rect x="648" y="142" width="295" height="5" rx="2.5" fill="#d97706"/>
+            <text x="666" y="169" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">3. สถาปัตยกรรม Cube ความเร็วสูง</text>
+            <text x="666" y="200" fill="#b45309" font-family="JetBrains Mono, Segoe UI, sans-serif" font-size="24" font-weight="800">6.07 GB → 640 KB</text>
+            <text x="666" y="218" fill="#64748b" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12">โหลด ~0.4s (≤3s) · กรอง ~0.05s (≤1s)</text>
+
+            <rect x="960" y="142" width="296" height="84" rx="12" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>
+            <rect x="960" y="142" width="296" height="5" rx="2.5" fill="#4f46e5"/>
+            <text x="978" y="169" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">4. โหมดออนไลน์ &amp; ออฟไลน์ 100%</text>
+            <text x="978" y="199" fill="#3730a3" font-family="JetBrains Mono, Segoe UI, sans-serif" font-size="18.5" font-weight="800">Vercel + run_local.bat</text>
+            <text x="978" y="218" fill="#64748b" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12">ECharts อยู่ในเครื่อง ใช้งานได้แม้ตัดเน็ต</text>
+
+            <!-- Section Heading: 5-Step Flow -->
+            <text x="24" y="260" fill="#0f172a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="18" font-weight="800">เส้นทางการใช้งานมาตรฐาน 5 ขั้นตอน (Overview → Filter ≤ 3 คลิก → EDA → Drill-down &amp; Export → Slides)</text>
+
+            <!-- Step 1 -->
+            <rect x="24" y="276" width="232" height="236" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="56" cy="310" r="18" fill="#2563eb"/>
+            <text x="56" y="316" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="16" font-weight="800">1</text>
+            <text x="84" y="316" fill="#1e3a8a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="16" font-weight="800">เปิดหน้าภาพรวม</text>
+            <text x="40" y="350" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">ดู KPI หลักทันที:</text>
+            <text x="40" y="374" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• ยอดรวม 19,988,450 เรื่อง</text>
+            <text x="40" y="396" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• ทันเวลา 99.41% | ส่ง 0 วัน</text>
+            <text x="40" y="418" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• กราฟแนวโน้ม/สินค้า/บริษัท</text>
+            <rect x="38" y="454" width="204" height="42" rx="8" fill="#eff6ff"/>
+            <text x="140" y="473" text-anchor="middle" fill="#1d4ed8" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11.5" font-weight="700">อ่านกล่อง What → So What → Now What</text>
+            <text x="140" y="489" text-anchor="middle" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11">ใต้กราฟทุกใบ</text>
+
+            <!-- Arrow 1->2 -->
+            <path d="M 260 394 L 274 394" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Step 2 -->
+            <rect x="278" y="276" width="232" height="236" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="310" cy="310" r="18" fill="#2563eb"/>
+            <text x="310" y="316" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="16" font-weight="800">2</text>
+            <text x="338" y="316" fill="#1e3a8a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="16" font-weight="800">กรองใน ≤ 3 คลิก</text>
+            <text x="294" y="350" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">ใช้แถบคำถามด่วน:</text>
+            <text x="294" y="374" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• คลิก Credit Reporting (14.25M)</text>
+            <text x="294" y="396" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• คลิก Timely = No (117,115)</text>
+            <text x="294" y="418" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• คลิกแท่ง/จุดบนกราฟเพื่อกรอง</text>
+            <rect x="292" y="454" width="204" height="42" rx="8" fill="#eff6ff"/>
+            <text x="394" y="473" text-anchor="middle" fill="#1d4ed8" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11.5" font-weight="700">อัปเดตสดทั้งเว็บใน &lt; 60 ms</text>
+            <text x="394" y="489" text-anchor="middle" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11">กด "ล้างตัวกรอง" คืนค่าได้ใน 1 คลิก</text>
+
+            <path d="M 514 394 L 528 394" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Step 3 -->
+            <rect x="532" y="276" width="232" height="236" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="564" cy="310" r="18" fill="#059669"/>
+            <text x="564" y="316" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="16" font-weight="800">3</text>
+            <text x="592" y="316" fill="#065f46" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="16" font-weight="800">สำรวจสถิติ (แท็บ 2)</text>
+            <text x="548" y="350" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">หลักฐานครบเกณฑ์ 3.5.2:</text>
+            <text x="548" y="374" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• Histogram + Boxplot 2 ตัวแปร</text>
+            <text x="548" y="396" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• Stratified SLA (90–100%)</text>
+            <text x="548" y="418" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• Heatmap 7×7 &amp; Scatter Top 80</text>
+            <rect x="546" y="454" width="204" height="42" rx="8" fill="#ecfdf5"/>
+            <text x="648" y="473" text-anchor="middle" fill="#065f46" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11.5" font-weight="700">สลับ Log10 / Linear ได้อิสระ</text>
+            <text x="648" y="489" text-anchor="middle" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11">มีแจ้งเตือน Correlation ≠ Causation</text>
+
+            <path d="M 768 394 L 782 394" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Step 4 -->
+            <rect x="786" y="276" width="232" height="236" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="818" cy="310" r="18" fill="#059669"/>
+            <text x="818" y="316" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="16" font-weight="800">4</text>
+            <text x="846" y="316" fill="#065f46" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="16" font-weight="800">เจาะลึก &amp; ส่งออก</text>
+            <text x="802" y="350" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">แท็บ 3 &amp; แท็บ 4 คุณภาพ:</text>
+            <text x="802" y="374" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• เรียง/ค้นหา ผลิตภัณฑ์/บริษัท/รัฐ</text>
+            <text x="802" y="396" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• ดูตัวอย่างจริง 1,000 แถว</text>
+            <text x="802" y="418" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• ตรวจตารางกระทบยอด 0 Drift</text>
+            <rect x="800" y="454" width="204" height="42" rx="8" fill="#ecfdf5"/>
+            <text x="902" y="473" text-anchor="middle" fill="#065f46" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11.5" font-weight="700">ส่งออก CSV (UTF-8 BOM)</text>
+            <text x="902" y="489" text-anchor="middle" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11">เปิดใน Excel ภาษาไทยไม่เพี้ยน</text>
+
+            <path d="M 1022 394 L 1036 394" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Step 5 -->
+            <rect x="1040" y="276" width="216" height="236" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="1072" cy="310" r="18" fill="#4f46e5"/>
+            <text x="1072" y="316" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="16" font-weight="800">5</text>
+            <text x="1098" y="316" fill="#312e81" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="16" font-weight="800">ทดสอบ &amp; สไลด์</text>
+            <text x="1056" y="350" fill="#334155" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">แท็บ 5 &amp; สไลด์ Day 2:</text>
+            <text x="1056" y="374" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• กดทดสอบความเร็ว 3 รอบ</text>
+            <text x="1056" y="396" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• จำลอง Loading/Empty/Error</text>
+            <text x="1056" y="418" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12.5">• เปิดสไลด์ 16:9 / โหลด PDF</text>
+            <rect x="1054" y="454" width="188" height="42" rx="8" fill="#eef2ff"/>
+            <text x="1148" y="473" text-anchor="middle" fill="#3730a3" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11.5" font-weight="700">Breadcrumb + ปุ่มย้อนกลับ</text>
+            <text x="1148" y="489" text-anchor="middle" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11">นำทางครบทุกแท็บ 2–5</text>
+
+            <!-- Bottom Interpretation & Limitations Box -->
+            <rect x="24" y="532" width="760" height="148" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+            <text x="44" y="562" fill="#1e3a8a" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="15.5" font-weight="800">หลักการอ่านผลและตีความสำหรับผู้ใช้ทั่วไป (ไม่สรุปเกินหลักฐาน)</text>
+            <text x="44" y="588" fill="#1e293b" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13">• ใช้ Median (0 วัน) และ P95 (1 วัน) แทน Mean เดี่ยว เพราะข้อมูลเวลาส่งต่อเบ้ขวาสูง (94.22% ส่งต่อทันทีในวันเดียวกัน)</text>
+            <text x="44" y="612" fill="#1e293b" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13">• แยกดูอัตราตอบทันเวลาตามกลุ่ม (Stratified SLA): กลุ่ม Debt Collection ได้ 96.48% จึงต้องติดตามแยกจากกลุ่มเครดิต (99.90%)</text>
+            <text x="44" y="636" fill="#1e293b" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13">• หมายเหตุข้อจำกัด: ไม่มีข้อความบรรยายคำร้อง (Narrative), Tags ว่าง 95.73% และเดือน 2026-12 ตัดยอดถึง 2026-12-19</text>
+            <text x="44" y="662" fill="#475569" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="12" font-weight="700">คำย่อสำคัญ: IQR = ช่วงควอไทล์กลาง (Q3−Q1) · P95 = ค่าที่ 95% ของข้อมูลไม่เกินนี้ · Lossless = ไม่ตัดแถวข้อมูลทิ้ง</text>
+
+            <rect x="802" y="532" width="454" height="148" rx="14" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+            <text x="822" y="562" fill="#92400e" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="15.5" font-weight="800">แผนสำรองสนามแข่ง (กรณีกดใช้ Offline Fallback)</text>
+            <text x="822" y="590" fill="#78350f" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13" font-weight="700">1. ออนไลน์หลัก: https://ai-udon-l.vercel.app/</text>
+            <text x="822" y="615" fill="#78350f" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13">2. ออฟไลน์ในเครื่อง: ดับเบิลคลิก run_local.bat</text>
+            <text x="822" y="639" fill="#78350f" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="13">3. เปิดเบราว์เซอร์ที่ http://127.0.0.1:8080 (ทำงาน 100%)</text>
+            <text x="822" y="663" fill="#92400e" font-family="JetBrains Mono, Segoe UI, sans-serif" font-size="12" font-weight="700">บัญชีรอง: analyst / skill59 · สลับสิทธิ์ได้ที่มุมขวาบน</text>
+
+            <text x="24" y="704" fill="#64748b" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11.5">ที่มา: CFPB Consumer Complaint Database (P04.csv) · ช่วงข้อมูล 2011-12-01 ถึง 2026-12-19 · เวอร์ชัน v1.0-cleaned · 0 Drift</text>
+            <text x="1256" y="704" text-anchor="end" fill="#64748b" font-family="Noto Sans Thai, Segoe UI, sans-serif" font-size="11.5" font-weight="700">โครงการ AI-Udon-l · รายการที่ 59 ระดับ ปวช.</text>
+          </svg>
         </div>
 
         <div class="step-grid">
           <div class="step-card">
             <div class="step-num">1</div>
             <strong>เปิดระบบ / บัญชีทดสอบ</strong>
-            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">เข้าลิงก์หรือรัน <code>run_local.bat</code> หน้าภาพรวมแสดง KPI ทันที หากต้องการตรวจบทบาทกด <em>สลับบัญชีทดสอบ</em> (<code>judge / skill59</code>)</p>
+            <p style="font-size:0.81rem; color:var(--text-muted); margin:6px 0 0;">เข้าลิงก์หรือรัน <code>run_local.bat</code> หน้าภาพรวมแสดง KPI ทันที หากต้องการตรวจบทบาทกด <em>สลับบัญชี</em> (<code>judge / skill59</code>)</p>
           </div>
           <div class="step-card">
             <div class="step-num">2</div>
             <strong>ตอบคำถามใน ≤ 3 คลิก</strong>
-            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">ใช้แถบ <em>คำถามด่วน</em> หรือตัวกรองบนสุด (ปี, ผลิตภัณฑ์, ช่องทาง, Timely) เพื่อดูกราฟและ What–So What–Now What อัปเดตสด</p>
+            <p style="font-size:0.81rem; color:var(--text-muted); margin:6px 0 0;">ใช้แถบ <em>คำถามด่วน</em> หรือตัวกรองบนสุด (ปี, ผลิตภัณฑ์, ช่องทาง, Timely) เพื่อดูกราฟและ What–So What–Now What อัปเดตสด</p>
           </div>
           <div class="step-card">
             <div class="step-num">3</div>
             <strong>สำรวจสถิติ &amp; กระทบยอด</strong>
-            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">ไปแท็บ 2 ดู Histogram + Boxplot 2 ตัวแปร, Heatmap, Scatter และแท็บ 4 ดูตารางกระทบยอด 0 Drift + Data Dictionary</p>
+            <p style="font-size:0.81rem; color:var(--text-muted); margin:6px 0 0;">ไปแท็บ 2 ดู Histogram + Boxplot 2 ตัวแปร, Heatmap, Scatter และแท็บ 4 ดูตารางกระทบยอด 0 Drift + Data Dictionary</p>
           </div>
           <div class="step-card">
             <div class="step-num">4</div>
             <strong>เจาะลึก &amp; ส่งออกข้อมูล</strong>
-            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">ไปแท็บ 3 ค้นหา/เรียงลำดับรายผลิตภัณฑ์ บริษัท รัฐ หรือตัวอย่าง 1,000 แถว แล้วส่งออกเป็น CSV (UTF-8 BOM เปิด Excel ไทยไม่เพี้ยน)</p>
+            <p style="font-size:0.81rem; color:var(--text-muted); margin:6px 0 0;">ไปแท็บ 3 ค้นหา/เรียงลำดับรายผลิตภัณฑ์ บริษัท รัฐ หรือตัวอย่าง 1,000 แถว แล้วส่งออกเป็น CSV (UTF-8 BOM เปิด Excel ไทยไม่เพี้ยน)</p>
           </div>
           <div class="step-card">
             <div class="step-num">5</div>
             <strong>ตรวจสไลด์ &amp; ประสิทธิภาพ</strong>
-            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">กดปุ่มทดสอบความเร็ว 3 รอบด้านล่างเพื่อตรวจเกณฑ์ A/B และเปิด <a href="slides.html"><code>slides.html</code></a> ดูสไลด์สรุป 16:9 พร้อม Q&amp;A</p>
+            <p style="font-size:0.81rem; color:var(--text-muted); margin:6px 0 0;">กดปุ่มทดสอบความเร็ว 3 รอบด้านล่างเพื่อตรวจเกณฑ์ A/B และเปิด <a href="slides.html"><code>slides.html</code></a> ดูสไลด์สรุป 16:9 พร้อมโหลด PDF</p>
           </div>
         </div>
       </article>
@@ -731,7 +949,7 @@
           <div class="callout callout-info" style="margin-top:12px;">
             <strong>สถาปัตยกรรมรองรับความเร็ว (3.5.6 เต็ม 5 คะแนน):</strong>
             (1) <em>Pre-aggregated Exact Cubes:</em> ยุบรวมไฟล์ 6.07 GB (19.99M แถว) ผ่าน Python Streaming 1 รอบเป็น JSON ขนาดกะทัดรัด (~640 KB) โดยไม่สูญเสียความแม่นยำ (0 Drift);
-            (2) <em>Local Vendored ECharts &amp; Zero Blocking Gate:</em> โหลด Chart engine จากเครื่องโดยตรงและแสดง KPI ทันทีโดยไม่คอยเครือข่ายภายนอก;
+            (2) <em>Local Vendored ECharts &amp; Zero Blocking Gate:</em> โหลด Chart engine จากเครื่องโดยตรงและแสดง KPI ทันทีโดยไม่รอเครือข่ายภายนอก;
             (3) <em>In-Memory Typed Loop:</em> ตัวกรองทุกตัวคำนวณในหน่วยความจำหลัก &lt; 20 ms และอัปเดตวิดเจ็ตแบบ Batch เพื่อลด Reflow.
           </div>
         </article>

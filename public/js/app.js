@@ -37,6 +37,7 @@ const state = {
   data: null,
   samples: null,
   activeTab: 'overview',
+  tabHistory: [],
   trendMode: 'yearly',
   pdaysLogScale: true,
   explorerView: 'products',
@@ -464,6 +465,43 @@ function setWsn(containerId, what, soWhat, nowWhat) {
   `;
 }
 
+function renderKpiSparkline(values, stroke = '#2563eb') {
+  const vals = values && values.length ? values : [0];
+  const w = 78;
+  const h = 28;
+  const pad = 3;
+  const min = Math.min(...vals);
+  const max = Math.max(...vals);
+  const span = Math.max(1, max - min);
+  const pts = vals.map((v, i) => {
+    const x = vals.length === 1 ? w / 2 : pad + (i / (vals.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const areaPts = `${pad},${h - pad} ${pts.join(' ')} ${w - pad},${h - pad}`;
+  return `
+    <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+      <polygon points="${areaPts}" fill="rgba(37, 99, 235, 0.14)" />
+      <polyline points="${pts.join(' ')}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  `;
+}
+
+function renderDonutRing(pct, color = '#059669') {
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  const r = 13;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - clamped / 100);
+  return `
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="4" />
+      <circle cx="17" cy="17" r="${r}" fill="none" stroke="${color}" stroke-width="4"
+        stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"
+        stroke-linecap="round" transform="rotate(-90 17 17)" />
+    </svg>
+  `;
+}
+
 function updateFilterUI() {
   const d = state.data;
   const years = d.dictionaries.years;
@@ -555,12 +593,22 @@ function renderOverview(snap) {
   document.getElementById('kpiTotalShare').textContent = `${fmtFloat(share, 2)}% ของทั้งหมด (${fmtInt(baseRows)} แถว)`;
   const shareBar = document.getElementById('kpiShareBar');
   if (shareBar) shareBar.style.width = `${Math.max(2, Math.min(100, share))}%`;
+  const trendSpark = document.getElementById('kpiTrendSpark');
+  if (trendSpark) {
+    const sparkVals = [];
+    for (let yi = snap.yMinIdx; yi <= snap.yMaxIdx; yi++) sparkVals.push(snap.byYear[yi].n);
+    trendSpark.innerHTML = renderKpiSparkline(sparkVals, '#2563eb');
+  }
 
   document.getElementById('kpiTimelyPct').textContent = snap.totalN ? `${fmtFloat(snap.timelyPct, 2)}%` : '—';
   document.getElementById('kpiTimelyDetail').textContent =
     `Yes: ${fmtInt(snap.yesN)} | ล่าช้า (No): ${fmtInt(snap.noN)}`;
   const timelyBar = document.getElementById('kpiTimelyBar');
   if (timelyBar) timelyBar.style.width = `${snap.totalN ? Math.min(100, snap.timelyPct) : 0}%`;
+  const timelyRing = document.getElementById('kpiTimelyRing');
+  if (timelyRing) timelyRing.innerHTML = renderDonutRing(snap.totalN ? snap.timelyPct : 0, '#059669');
+  const qualRing = document.getElementById('kpiQualityRing');
+  if (qualRing) qualRing.innerHTML = renderDonutRing(90.23, '#059669');
 
   const ps = snap.pdaysStats;
   document.getElementById('kpiProcDays').textContent = snap.totalN
@@ -585,9 +633,16 @@ function renderOverview(snap) {
     let xCats = [];
     let yVals = [];
     if (state.trendMode === 'monthly') {
+      const hasSubFilter =
+        state.filters.productIdx !== 'ALL' ||
+        state.filters.viaIdx !== 'ALL' ||
+        state.filters.timelyIdx !== 'ALL';
+      const ms = state.data.monthly_series.filter((m) => {
+        const y = parseInt(String(m[0]).slice(0, 4), 10);
+        return y >= state.filters.yearFrom && y <= state.filters.yearTo;
+      });
       document.getElementById('trendChartSub').textContent =
-        'ข้อมูลรายเดือนทั้งหมด 181 เดือน (2011-12 ถึง 2026-12*) · *เดือน 2026-12 ตัดยอดถึง 19 ธ.ค. 2026';
-      const ms = state.data.monthly_series;
+        `รายเดือนช่วง ${state.filters.yearFrom}–${state.filters.yearTo} (${ms.length} เดือน) · *2026-12 ตัดถึง 19 ธ.ค.${hasSubFilter ? ' (ภาพรวมรายเดือนทุกหมวด)' : ''}`;
       xCats = ms.map((m) => (m[6] === 1 ? `${m[0]}*` : m[0]));
       yVals = ms.map((m) => m[1]);
     } else {
@@ -968,6 +1023,13 @@ function renderEda(snap) {
         <td class="num">${fmtInt(s.z_outliers)} (${fmtFloat(s.count ? (s.z_outliers / s.count) * 100 : 0, 2)}%)</td>
       </tr>
     `).join('');
+
+    setWsn(
+      'wsnStats',
+      `processing_days มี Mean=${fmtFloat(ps.mean, 2)}, Median=${fmtInt(ps.median)}, P95=${fmtInt(ps.p95)} วัน; received_year มี Median=${fmtInt(ys.median)}, IQR=${fmtInt(ys.iqr)}`,
+      'ระยะเวลาส่งต่อมีความเบ้สูง (Std > Mean เกือบ 10 เท่า) จึงควรใช้ Median/P95 ร่วมกับ Mean เสมอ',
+      'ติดตามค่า IQR/Z-score Outliers เป็น KPI แยก ไม่ตัดแถวทิ้งเพื่อรักษาความจริง 100%'
+    );
   }
 
   // 1. Histogram Variable 1: processing_days (14 exact domain bins)
@@ -980,6 +1042,7 @@ function renderEda(snap) {
     chHistPd.setOption({
       animationDuration: 200,
       tooltip: {
+        ...CHART_TOOLTIP_STYLE,
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
         formatter: (items) => {
@@ -1016,6 +1079,15 @@ function renderEda(snap) {
         })),
       }],
     }, true);
+
+    const day0Cnt = vals[1] || 0;
+    const day0Pct = snap.totalN ? (day0Cnt / snap.totalN) * 100 : 0;
+    setWsn(
+      'wsnHistPdays',
+      `ส่งต่อวันเดียวกัน (0 วัน) สูงถึง ${fmtInt(day0Cnt)} เรื่อง (${fmtFloat(day0Pct, 2)}%) ขณะที่ >30 วันมี ${fmtInt(snap.gt30Cnt)} และ <0 วันมี ${fmtInt(snap.negCnt)} เรื่อง`,
+      'สเกล Linear มองไม่เห็นแท่งหางยาว (31–365+ วัน) จึงต้องมี Log10 Scale เพื่อสื่อสารความเสี่ยงทั้งหมด',
+      'ใช้ปุ่มสลับ Log/Linear ประกอบคำชี้แจง และตั้งระบบตรวจจับเฉพาะเคสเกิน P95 (1 วัน)'
+    );
   }
 
   // 2. Side-by-side Boxplots for BOTH processing_days AND received_year (Criterion 3.5.3.1.3)
@@ -1099,9 +1171,11 @@ function renderEda(snap) {
       xY.push(String(years[yi]));
       yY.push(snap.byYear[yi].n);
     }
+    const medYearStr = String(Math.round(ys.median || 2025));
+    const hasMedBar = xY.includes(medYearStr);
     chHistYr.setOption({
       animationDuration: 200,
-      tooltip: { trigger: 'axis', valueFormatter: (v) => `${fmtInt(v)} เรื่อง` },
+      tooltip: { ...CHART_TOOLTIP_STYLE, trigger: 'axis', valueFormatter: (v) => `${fmtInt(v)} เรื่อง` },
       grid: { left: 66, right: 20, top: 36, bottom: 38 },
       xAxis: { type: 'category', data: xY, axisLabel: { color: PALETTE.text } },
       yAxis: {
@@ -1117,9 +1191,30 @@ function renderEda(snap) {
       series: [{
         type: 'bar',
         data: yY,
-        itemStyle: { color: PALETTE.emerald, borderRadius: [4, 4, 0, 0] },
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: '#059669' },
+            { offset: 1, color: '#34d399' },
+          ]),
+          borderRadius: [4, 4, 0, 0],
+        },
+        markLine: hasMedBar ? {
+          symbol: ['none', 'none'],
+          label: { formatter: `Median: ${medYearStr}`, color: '#065f46', fontWeight: 700 },
+          lineStyle: { color: '#047857', type: 'dashed', width: 2 },
+          data: [{ xAxis: medYearStr }],
+        } : undefined,
       }],
     }, true);
+
+    const recent3Sum = snap.byYear.slice(Math.max(0, years.indexOf(2024))).reduce((s, r) => s + r.n, 0);
+    const recent3Pct = snap.totalN ? (recent3Sum / snap.totalN) * 100 : 0;
+    setWsn(
+      'wsnHistYear',
+      `Q1 = ${fmtInt(ys.q1)}, Median = ${fmtInt(ys.median)}, Q3 = ${fmtInt(ys.q3)} โดยช่วง 2024–2026 คิดเป็น ${fmtFloat(recent3Pct, 2)}% ของขอบเขตนี้`,
+      'การกระจายตัวเบ้ซ้ายสูงมาก (ข้อมูลส่วนใหญ่เพิ่งเกิดในช่วง 3 ปีล่าสุด) จึงห้ามเทียบปริมาณดิบยุคแรกกับปัจจุบันตรงๆ',
+      'ใช้อัตราส่วน (%) หรือการแบ่งช่วงปี (ก่อน/หลัง 2020) เมื่อประเมินแนวโน้มระยะยาว'
+    );
   }
 
   // 4. Stratified Comparison (Top 8 Products x Timely %)
@@ -1131,9 +1226,11 @@ function renderEda(snap) {
       .filter((x) => x.n > 0)
       .sort((a, b) => b.n - a.n)
       .slice(0, 8);
+    const avgTimely = Number((snap.timelyPct || 99.41).toFixed(2));
     chStrat.setOption({
       animationDuration: 200,
       tooltip: {
+        ...CHART_TOOLTIP_STYLE,
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
         formatter: (items) => {
@@ -1142,7 +1239,7 @@ function renderEda(snap) {
           return `<strong>${escHtml(r.name)}</strong><br/>Timely: ${fmtFloat(pct, 2)}%<br/>ฐานนับ n = ${fmtInt(r.n)} เรื่อง`;
         },
       },
-      grid: { left: 56, right: 16, top: 36, bottom: 72 },
+      grid: { left: 56, right: 86, top: 38, bottom: 72 },
       xAxis: {
         type: 'category',
         data: top8.map((r) => `${formatAxisAlias(r.name, 16)}\n(n=${r.n >= 1e6 ? (r.n / 1e6).toFixed(1) + 'M' : (r.n / 1e3).toFixed(0) + 'K'})`),
@@ -1158,6 +1255,13 @@ function renderEda(snap) {
       },
       series: [{
         type: 'bar',
+        label: { show: true, position: 'top', color: PALETTE.text, fontSize: 10, fontWeight: 700, formatter: '{c}%' },
+        markLine: {
+          symbol: ['none', 'none'],
+          label: { position: 'end', formatter: `เฉลี่ย\n${avgTimely}%`, color: '#1e40af', fontWeight: 700, fontSize: 10.5 },
+          lineStyle: { color: '#2563eb', type: 'dashed', width: 1.5 },
+          data: [{ yAxis: avgTimely }],
+        },
         data: top8.map((r) => {
           const pct = r.n ? Number(((r.yes / r.n) * 100).toFixed(2)) : 0;
           return {
@@ -1167,6 +1271,15 @@ function renderEda(snap) {
         }),
       }],
     }, true);
+
+    const lowest = [...top8].sort((a, b) => (a.yes / a.n) - (b.yes / b.n))[0];
+    const lowPct = lowest && lowest.n ? (lowest.yes / lowest.n) * 100 : 0;
+    setWsn(
+      'wsnStratified',
+      lowest ? `${formatAxisAlias(lowest.name, 26)} (n=${fmtInt(lowest.n)}) ตอบทันเวลาต่ำสุดใน Top 8 ที่ ${fmtFloat(lowPct, 2)}% เทียบค่าเฉลี่ย ${fmtFloat(avgTimely, 2)}%` : 'ไม่มีข้อมูลเปรียบเทียบแบบแบ่งชั้น',
+      'ค่าเฉลี่ยรวมถูกดึงสูงขึ้นด้วยหมวด Credit Reporting จึงกลบปัญหาการตอบล่าช้าในกลุ่มทวงหนี้/สินเชื่อบ้าน',
+      'ตั้งเป้า SLA และตรวจติดตามแยกตามหมวดผลิตภัณฑ์แทนการใช้ตัวเลขรวมเดียว'
+    );
   }
 
   // 5. Pearson Correlation Heatmap (Full 19.99M rows)
@@ -1183,6 +1296,7 @@ function renderEda(snap) {
     chHeat.setOption({
       animationDuration: 200,
       tooltip: {
+        ...CHART_TOOLTIP_STYLE,
         position: 'top',
         formatter: (p) => `${escHtml(labels[p.value[0]])} × ${escHtml(labels[p.value[1]])}<br/>Pearson r = <strong>${p.value[2]}</strong>`,
       },
@@ -1204,6 +1318,13 @@ function renderEda(snap) {
         label: { show: true, fontSize: 11, color: PALETTE.text },
       }],
     }, true);
+
+    setWsn(
+      'wsnHeatmap',
+      `ปีที่รับเรื่อง ↔ log10(ID) มี r = 0.9036 (รหัสวิ่งตามเวลา) และ ปีรับเรื่อง ↔ processing_days มี r = -0.1292`,
+      'เวลาส่งต่อในยุคหลังมีแนวโน้มลดลงเล็กน้อยตามระบบดิจิทัล แต่ไม่ถือเป็นความสัมพันธ์เชิงสาเหตุ–ผล (Correlation ≠ Causation)',
+      'ใช้ข้อมูลสหสัมพันธ์เพื่อคัดกรองตัวแปรร่วม แต่ต้องตรวจสอบบริบทช่องทางและระบบส่งต่อก่อนสรุปสาเหตุ'
+    );
   }
 
   // 6. 2-Variable Scatter Plot (Top 80 Companies: Volume vs Timely % & Mean Processing Days)
@@ -1266,6 +1387,13 @@ function renderEda(snap) {
         })),
       }],
     }, true);
+
+    setWsn(
+      'wsnScatter',
+      `Top 80 บริษัทมีสหสัมพันธ์ระหว่าง Log10(ปริมาณเรื่อง) กับ Timely % เท่ากับ r = ${rVal.toFixed(3)}`,
+      'ปริมาณคำร้องมากไม่ได้แปลว่าตอบล่าช้าเสมอไป — บริษัทขนาดกลางบางแห่ง (จุดสีส้ม) มีอัตราตอบทันเวลาต่ำกว่า 95%',
+      'ใช้ป้ายสีแบ่งกลุ่ม SLA เฝ้าระวังบริษัทกลุ่มสีส้มที่มีเวลาส่งต่อเฉลี่ยนานควบคู่กับ Top 3'
+    );
   }
 
   // 7. Missingness Co-occurrence Patterns (Criterion 3.5.2.3.2)
@@ -1276,6 +1404,7 @@ function renderEda(snap) {
     chMiss.setOption({
       animationDuration: 200,
       tooltip: {
+        ...CHART_TOOLTIP_STYLE,
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
         formatter: (items) => {
@@ -1304,6 +1433,14 @@ function renderEda(snap) {
         itemStyle: { color: '#6366f1', borderRadius: [0, 4, 4, 0] },
       }],
     }, true);
+
+    const topPat = pats[0];
+    setWsn(
+      'wsnMissing',
+      topPat ? `รูปแบบอันดับ 1 คือขาด ${topPat.columns.join(' + ')} จำนวน ${fmtInt(topPat.row_count)} แถว (${fmtFloat(topPat.pct_of_rows, 2)}%)` : 'พบรูปแบบการขาดหายร่วมกัน 53 แบบ',
+      'ค่าว่างกว่า 90.84% เกิดเฉพาะฟิลด์ทางเลือก (Tags และ Company public response) จึงไม่กระทบคอลัมน์หลักและ SLA',
+      'คงแถวข้อมูลครบ 19.99M โดยไม่ลบแถวหรือเติม 0 เพื่อป้องกันการเสียข้อมูลกว่า 98%'
+    );
   }
 
   // Negative processing_days sample table
@@ -1319,6 +1456,13 @@ function renderEda(snap) {
         <td>${escHtml(s.product)}</td>
       </tr>
     `).join('');
+
+    setWsn(
+      'wsnNegDays',
+      `ตรวจพบ ${fmtInt(snap.negCnt)} แถวที่ Date sent มาก่อน Date received (ทั้งหมด = -1 วัน)`,
+      'อาจเกิดจากความต่างเขตเวลาหรือการคีย์ระบบรับเรื่องต้นทาง หากลบหรือแปลงเป็น 0 โดยไม่มีหลักฐานจะเสียความซื่อสัตย์ของข้อมูล',
+      'เก็บแถวไว้ครบถ้วน 100% ตามหลัก Lossless และแยกติดธงตรวจสอบ (Flag Filter) ก่อนส่งรายงาน SLA'
+    );
   }
 }
 
@@ -1669,7 +1813,27 @@ function parseCsv(text) {
   });
 }
 
-function switchTab(tabName) {
+const TAB_LABELS = {
+  overview: '1. ภาพรวมและข้อค้นพบ',
+  eda: '2. สถิติเชิงสำรวจและการกระจาย (EDA)',
+  explorer: '3. เจาะลึกข้อมูลและส่งออก',
+  quality: '4. คุณภาพข้อมูลและพจนานุกรม 15 คอลัมน์',
+  guide: '5. อินโฟกราฟิกคู่มือและวัดความเร็ว',
+};
+
+const TAB_SHORT = {
+  overview: 'ภาพรวม',
+  eda: 'สถิติ EDA',
+  explorer: 'เจาะลึกข้อมูล',
+  quality: 'คุณภาพข้อมูล',
+  guide: 'คู่มืออินโฟกราฟิก',
+};
+
+function switchTab(tabName, fromHistory = false) {
+  if (!fromHistory && state.activeTab && state.activeTab !== tabName) {
+    state.tabHistory.push(state.activeTab);
+    if (state.tabHistory.length > 20) state.tabHistory.shift();
+  }
   state.activeTab = tabName;
   document.querySelectorAll('.nav-tab').forEach((b) => {
     const active = b.dataset.tab === tabName;
@@ -1679,6 +1843,22 @@ function switchTab(tabName) {
   document.querySelectorAll('.tab-panel').forEach((p) => {
     p.hidden = p.id !== `tab-${tabName}`;
   });
+  // Unified Breadcrumb + History Back Bar (Criterion 3.5.4.1.3)
+  const bcBar = document.getElementById('tabBreadcrumbBar');
+  const bcTrail = document.getElementById('tabBreadcrumbTrail');
+  const bcSubSep = document.getElementById('tabBreadcrumbSubSep');
+  const bcSubView = document.getElementById('breadcrumbSubView');
+  const backBtn = document.getElementById('navBackBtn');
+  if (bcBar && bcTrail) {
+    bcBar.hidden = tabName === 'overview';
+    bcTrail.textContent = TAB_LABELS[tabName] || tabName;
+    if (bcSubSep) bcSubSep.hidden = tabName !== 'explorer';
+    if (bcSubView) bcSubView.hidden = tabName !== 'explorer';
+    if (backBtn) {
+      const prevTab = state.tabHistory[state.tabHistory.length - 1] || 'overview';
+      backBtn.textContent = `← ย้อนกลับ (${TAB_SHORT[prevTab] || 'หน้าหลัก'})`;
+    }
+  }
   // Keep global filter bar shown on analytical tabs (overview, eda, explorer)
   document.getElementById('globalFilterBar').hidden = tabName === 'quality' || tabName === 'guide';
   resizeVisibleCharts();
@@ -1860,9 +2040,22 @@ function wireEvents() {
     renderEda(state.lastComputed);
   });
 
-  document.getElementById('goToExplorerBtn').addEventListener('click', () => switchTab('explorer'));
-  document.getElementById('backToOverviewBtn').addEventListener('click', () => switchTab('overview'));
-  document.getElementById('breadcrumbHomeBtn').addEventListener('click', () => switchTab('overview'));
+  document.getElementById('goToExplorerBtn')?.addEventListener('click', () => switchTab('explorer'));
+  document.getElementById('openInfographicBtn')?.addEventListener('click', () => switchTab('guide'));
+  document.getElementById('navHomeBtn')?.addEventListener('click', () => switchTab('overview'));
+  document.getElementById('navBackBtn')?.addEventListener('click', () => {
+    const prev = state.tabHistory.pop() || 'overview';
+    switchTab(prev, true);
+  });
+  document.querySelectorAll('[data-jump-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.querySelector(`[data-preset="${btn.dataset.jumpPreset}"]`);
+      if (target) target.click();
+    });
+  });
+  document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));
+  });
 
   document.querySelectorAll('[data-explorer-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2011,8 +2204,11 @@ function wireEvents() {
     if ((u === 'judge' || u === 'analyst') && p === 'skill59') {
       errEl.hidden = true;
       state.role = u;
-      document.getElementById('activeRolePill').textContent =
-        u === 'judge' ? 'บัญชี: คณะกรรมการตัดสิน (judge)' : 'บัญชี: นักวิเคราะห์ข้อมูล (analyst)';
+      const pill = document.getElementById('activeRolePill');
+      if (pill) {
+        const shieldSvg = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> ';
+        pill.innerHTML = shieldSvg + (u === 'judge' ? 'บัญชี: คณะกรรมการตัดสิน (judge)' : 'บัญชี: นักวิเคราะห์ข้อมูล (analyst)');
+      }
       modal.hidden = true;
     } else {
       errEl.hidden = false;

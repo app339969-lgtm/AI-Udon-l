@@ -59,13 +59,14 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
+  font-size: 1rem;
   background:
     radial-gradient(1100px 440px at 8% -10%, rgba(37, 99, 235, 0.09), transparent 62%),
     radial-gradient(920px 380px at 92% -6%, rgba(16, 185, 129, 0.08), transparent 62%),
     radial-gradient(760px 320px at 52% 8%, rgba(14, 165, 233, 0.05), transparent 65%),
     var(--bg-page);
   color: var(--text-primary);
-  line-height: 1.54;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -117,9 +118,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .container {
-  max-width: 1420px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 0 22px;
+  padding: 0 20px;
 }
 
 /* ---------- Compact Executive Aurora Topbar ---------- */
@@ -170,31 +171,31 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .brand-eyebrow {
-  font-size: 0.74rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: var(--brand);
-  letter-spacing: 0.015em;
+  letter-spacing: 0.01em;
 }
 
 .brand h1 {
-  margin: 1px 0 0;
-  font-size: 1.22rem;
+  margin: 2px 0 0;
+  font-size: 1.42rem;
   font-weight: 800;
   color: var(--text-primary);
-  line-height: 1.22;
+  line-height: 1.24;
   letter-spacing: -0.015em;
 }
 
 .brand-sub {
-  margin: 2px 0 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  margin: 3px 0 0;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -202,12 +203,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   background: var(--emerald-soft);
   color: #065f46;
   border: 1px solid var(--emerald-border);
-  font-size: 0.79rem;
+  font-size: 0.88rem;
   font-weight: 700;
 }
 
@@ -231,10 +232,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   gap: 7px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-weight: 600;
-  font-size: 0.88rem;
-  padding: 8px 14px;
+  font-size: 0.94rem;
+  padding: 8px 12px;
   cursor: pointer;
   border-radius: 10px;
   white-space: nowrap;
@@ -259,7 +260,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .status-strip {
   background: #f4f8fd;
   border-bottom: 1px solid var(--border);
-  font-size: 0.79rem;
+  font-size: 0.89rem;
 }
 
 .status-strip-inner {
@@ -324,20 +325,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .field-label {
-  font-size: 0.73rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .select, .input {
   width: 100%;
-  height: 34px;
-  padding: 5px 10px;
+  height: 38px;
+  padding: 6px 11px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 0.85rem;
+  font-size: 0.94rem;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
@@ -362,19 +363,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .preset-label {
-  font-size: 0.76rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   margin-right: 2px;
 }
 
 .chip-btn {
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
-  color: var(--text-secondary);
-  padding: 4px 11px;
+  color: var(--text-primary);
+  padding: 6px 13px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.89rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -396,11 +397,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .active-scope-pill {
-  font-size: 0.77rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: #1e3a8a;
   background: #eff6ff;
-  padding: 4px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
   border: 1px solid #bfdbfe;
 }
@@ -410,10 +411,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 13px;
+  padding: 8px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
-  font-size: 0.84rem;
+  font-size: 0.93rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -452,8 +453,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   background: transparent;
   color: var(--brand);
   border: none;
-  padding: 3px 6px;
-  font-size: 0.81rem;
+  padding: 4px 8px;
+  font-size: 0.91rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -463,9 +464,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .btn-sm {
-  height: 34px;
-  padding: 5px 11px;
-  font-size: 0.81rem;
+  height: 38px;
+  padding: 6px 13px;
+  font-size: 0.9rem;
 }
 
 /* ---------- Main Content, Cards & Grids ---------- */
@@ -488,16 +489,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 .section-title {
   margin: 0;
-  font-size: 1.18rem;
+  font-size: 1.4rem;
   font-weight: 800;
   color: var(--text-primary);
   letter-spacing: -0.015em;
 }
 
 .section-sub {
-  margin: 2px 0 0;
-  font-size: 0.86rem;
-  color: var(--text-muted);
+  margin: 4px 0 0;
+  font-size: 0.99rem;
+  color: var(--text-secondary);
 }
 
 /* ---------- KPI Cards with Micro Sparklines & Donut Rings ---------- */
@@ -552,25 +553,27 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .kpi-icon.amber { background: #fffbeb; color: #d97706; }
 
 .kpi-label {
-  font-size: 0.77rem;
+  font-size: 0.92rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  line-height: 1.35;
 }
 
 .kpi-main-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .kpi-value {
-  font-size: 1.48rem;
+  font-size: clamp(1.22rem, 1.48vw, 1.54rem);
   font-weight: 800;
   color: var(--text-primary);
-  line-height: 1.15;
+  line-height: 1.18;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .kpi-spark {
@@ -600,8 +603,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .kpi-meter-fill.amber { background: #d97706; }
 
 .kpi-meta {
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
 }
 
 /* ---------- Executive Story Highlights Banner ---------- */
@@ -635,21 +639,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .story-kicker {
-  font-size: 0.71rem;
+  font-size: 0.84rem;
   font-weight: 800;
   color: var(--brand);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.015em;
 }
 
 .story-pill-card.warn .story-kicker { color: #b45309; }
 .story-pill-card.emerald .story-kicker { color: #047857; }
 
 .story-text {
-  font-size: 0.83rem;
+  font-size: 0.98rem;
   font-weight: 700;
   color: var(--text-primary);
-  margin-top: 2px;
+  line-height: 1.48;
+  margin-top: 3px;
 }
 
 .grid-2 {
@@ -687,26 +691,34 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   margin-bottom: 10px;
 }
 
+.card-head > .toolbar-right,
+.card-head > .badge,
+.card-head > .no-print {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .card-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.18rem;
   font-weight: 800;
   color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 
 .card-sub {
-  margin: 2px 0 0;
-  font-size: 0.81rem;
-  color: var(--text-muted);
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  font-size: 0.73rem;
+  font-size: 0.84rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -747,52 +759,52 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.75rem;
+  gap: 6px;
+  font-size: 0.89rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   background: #f8fafc;
   border: 1px solid var(--border);
-  padding: 2px 9px;
+  padding: 4px 11px;
   border-radius: 999px;
 }
 
 .legend-dot {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   display: inline-block;
 }
 
 .chart-box {
   width: 100%;
-  height: 315px;
+  height: 335px;
 }
 
 .chart-box-tall {
   width: 100%;
-  height: 375px;
+  height: 395px;
 }
 
 /* ---------- What -> So What -> Now What Interpretation Strip ---------- */
 .wsn-box {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  gap: 11px;
 }
 
 .wsn-item {
   background: #f8fafc;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--brand);
+  border-left: 4px solid var(--brand);
   border-radius: var(--radius-sm);
-  padding: 9px 11px;
-  font-size: 0.79rem;
-  color: var(--text-secondary);
-  line-height: 1.45;
+  padding: 12px 13px;
+  font-size: 0.94rem;
+  color: #1e293b;
+  line-height: 1.58;
 }
 
 .wsn-item.wsn-sowhat { border-left-color: #d97706; background: #fffdf7; }
@@ -800,12 +812,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 .wsn-pill {
   display: inline-block;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  padding: 2px 7px;
+  padding: 3px 9px;
   border-radius: 999px;
-  margin-bottom: 4px;
-  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+  letter-spacing: 0.015em;
 }
 
 .wsn-what .wsn-pill { background: #dbeafe; color: #1e40af; }
@@ -829,35 +841,38 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 .insight-id {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 800;
   color: #1e40af;
   background: #dbeafe;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 999px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .insight-card h4 {
-  margin: 0 0 6px;
-  font-size: 0.96rem;
+  margin: 0 0 8px;
+  font-size: 1.12rem;
   font-weight: 800;
   color: var(--text-primary);
+  line-height: 1.38;
 }
 
 .insight-card p {
-  margin: 0 0 5px;
-  font-size: 0.84rem;
-  color: var(--text-secondary);
+  margin: 0 0 7px;
+  font-size: 0.98rem;
+  color: #1e293b;
+  line-height: 1.62;
 }
 
 .callout {
   border-radius: var(--radius-sm);
-  padding: 11px 14px;
-  font-size: 0.84rem;
+  padding: 13px 16px;
+  font-size: 0.96rem;
+  line-height: 1.62;
   border: 1px solid var(--border);
   background: var(--bg-subtle);
-  color: var(--text-secondary);
+  color: #1e293b;
 }
 
 .callout-warn {
@@ -889,15 +904,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.84rem;
+  font-size: 0.95rem;
   background: var(--bg-surface);
 }
 
 th, td {
-  padding: 9px 12px;
+  padding: 11px 13px;
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
+}
+
+.grid-2 th, .grid-2 td {
+  padding: 9px 9px;
+  font-size: 0.88rem;
 }
 
 th {
@@ -953,8 +973,8 @@ th.sortable:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.86rem;
-  color: var(--text-muted);
+  font-size: 0.96rem;
+  color: var(--text-secondary);
 }
 
 .toolbar {
@@ -1027,21 +1047,33 @@ th.sortable:hover {
   border: 1px solid var(--border);
   border-top: 3px solid var(--brand);
   border-radius: var(--radius-md);
-  padding: 14px;
+  padding: 16px;
   background: #fafcff;
   box-shadow: var(--shadow-sm);
 }
 
+.step-card strong {
+  font-size: 1.03rem;
+  color: var(--text-primary);
+}
+
+.step-card p {
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  line-height: 1.56;
+  margin: 8px 0 0;
+}
+
 .step-num {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 9px;
   background: var(--brand-grad);
   color: #ffffff;
   font-weight: 800;
   display: grid;
   place-items: center;
-  font-size: 0.86rem;
+  font-size: 0.95rem;
   margin-bottom: 8px;
 }
 
@@ -1075,9 +1107,9 @@ th.sortable:hover {
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--bg-surface);
-  padding: 15px 22px;
-  font-size: 0.81rem;
-  color: var(--text-muted);
+  padding: 16px 22px;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
 }
 
 .footer-inner {

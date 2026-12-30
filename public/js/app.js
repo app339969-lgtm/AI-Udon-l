@@ -97,14 +97,22 @@ function shortLabel(str, maxLen = 36) {
 }
 
 const AXIS_ALIASES = {
-  'Credit reporting or other personal consumer reports': 'Credit Reporting (หลัก)',
-  'Credit reporting, credit repair services, or other personal consumer reports': 'Credit Reporting & Repair',
-  'Money transfer, virtual currency, or money service': 'Money Transfer / Virtual',
-  'Checking or savings account': 'Checking / Savings',
-  'Credit card or prepaid card': 'Credit / Prepaid Card',
-  'Payday loan, title loan, or personal loan': 'Payday / Personal Loan',
-  'Payday loan, title loan, personal loan, or advance loan': 'Payday / Advance Loan',
-  'Vehicle loan or lease': 'Vehicle Loan / Lease',
+  'Credit reporting or other personal consumer reports': 'รายงานเครดิต (กลุ่มหลัก)',
+  'Credit reporting, credit repair services, or other personal consumer reports': 'รายงานและซ่อมเครดิต',
+  'Credit reporting': 'รายงานเครดิต (เดิม)',
+  'Debt collection': 'ทวงถามหนี้ (Debt Collection)',
+  'Mortgage': 'สินเชื่อบ้าน (Mortgage)',
+  'Checking or savings account': 'บัญชีออมทรัพย์/กระแสฯ',
+  'Credit card': 'บัตรเครดิต (Credit Card)',
+  'Credit card or prepaid card': 'บัตรเครดิต / เติมเงิน',
+  'Money transfer, virtual currency, or money service': 'โอนเงิน / คริปโต',
+  'Student loan': 'เงินกู้เพื่อการศึกษา',
+  'Vehicle loan or lease': 'สินเชื่อรถ / เช่าซื้อ',
+  'Payday loan, title loan, or personal loan': 'สินเชื่อบุคคล / จำนำ',
+  'Payday loan, title loan, personal loan, or advance loan': 'สินเชื่อบุคคล / เงินด่วน',
+  'Bank account or service': 'บริการบัญชีธนาคาร',
+  'Prepaid card': 'บัตรเติมเงิน (Prepaid)',
+  'Consumer Loan': 'สินเชื่อผู้บริโภค',
   'TRANSUNION INTERMEDIATE HOLDINGS, INC.': 'TransUnion Holdings',
   'Experian Information Solutions Inc.': 'Experian Information',
   'BANK OF AMERICA, NATIONAL ASSOCIATION': 'Bank of America, N.A.',
@@ -116,7 +124,29 @@ const AXIS_ALIASES = {
   'PORTFOLIO RECOVERY ASSOCIATES INC': 'Portfolio Recovery Assoc.',
 };
 
-function formatAxisAlias(str, maxLen = 24) {
+const CHANNEL_ALIASES = {
+  Web: 'เว็บไซต์ (Web)',
+  Referral: 'ส่งต่อ (Referral)',
+  Phone: 'โทรศัพท์',
+  'Postal mail': 'ไปรษณีย์',
+  Fax: 'แฟกซ์',
+  Email: 'อีเมล',
+};
+
+function formatMissingPatternLabel(cols) {
+  if (!cols || !cols.length || (cols.length === 1 && cols[0] === 'COMPLETE')) return 'ครบทุกคอลัมน์ (ไม่ขาด)';
+  const mapCol = (c) => {
+    if (c === 'Tags') return 'แท็กพิเศษ (Tags)';
+    if (c === 'Company public response') return 'คำชี้แจงสาธารณะ';
+    if (c === 'State') return 'รัฐ';
+    if (c === 'ZIP code') return 'รหัสไปรษณีย์';
+    if (c === 'Company response to consumer') return 'ผลตอบกลับ';
+    return c;
+  };
+  return shortLabel(`ขาด ${cols.map(mapCol).join(' + ')}`, 32);
+}
+
+function formatAxisAlias(str, maxLen = 26) {
   if (!str) return '';
   if (AXIS_ALIASES[str]) return AXIS_ALIASES[str];
   return shortLabel(str, maxLen);
@@ -129,12 +159,12 @@ function formatCompactCount(v) {
 }
 
 const CHART_TOOLTIP_STYLE = {
-  backgroundColor: 'rgba(255, 255, 255, 0.97)',
+  backgroundColor: 'rgba(255, 255, 255, 0.98)',
   borderColor: '#cbd5e1',
   borderWidth: 1,
-  padding: [10, 14],
-  textStyle: { color: '#0f172a', fontSize: 12 },
-  extraCssText: 'box-shadow: 0 10px 26px rgba(15,23,42,0.12); border-radius: 10px;',
+  padding: [11, 15],
+  textStyle: { color: '#0f172a', fontSize: 14 },
+  extraCssText: 'box-shadow: 0 10px 26px rgba(15,23,42,0.14); border-radius: 10px;',
 };
 
 function csvEscape(val) {
@@ -459,9 +489,9 @@ function setWsn(containerId, what, soWhat, nowWhat) {
   const el = document.getElementById(containerId);
   if (!el) return;
   el.innerHTML = `
-    <div class="wsn-item wsn-what"><span class="wsn-pill">WHAT · สิ่งที่พบ</span><div>${escHtml(what)}</div></div>
-    <div class="wsn-item wsn-sowhat"><span class="wsn-pill">SO WHAT · ความหมาย</span><div>${escHtml(soWhat)}</div></div>
-    <div class="wsn-item wsn-nowwhat"><span class="wsn-pill">NOW WHAT · แนวทางต่อ</span><div>${escHtml(nowWhat)}</div></div>
+    <div class="wsn-item wsn-what"><span class="wsn-pill">WHAT · พบอะไรในข้อมูล</span><div>${escHtml(what)}</div></div>
+    <div class="wsn-item wsn-sowhat"><span class="wsn-pill">SO WHAT · เรื่องนี้บอกอะไร</span><div>${escHtml(soWhat)}</div></div>
+    <div class="wsn-item wsn-nowwhat"><span class="wsn-pill">NOW WHAT · ควรทำอะไรต่อ</span><div>${escHtml(nowWhat)}</div></div>
   `;
 }
 
@@ -558,8 +588,8 @@ function renderAll(isFilterAction = false) {
     emptyContainer.hidden = false;
     emptyContainer.innerHTML = `
       <div class="state-panel">
-        <p style="margin:0 0 8px; font-weight:700;">ไม่พบข้อร้องเรียนที่ตรงกับเงื่อนไขตัวกรองที่เลือก (0 รายการ)</p>
-        <p style="margin:0 0 12px; font-size:0.86rem; color:var(--text-muted);">เงื่อนไขปัจจุบัน: ${escHtml(parts.join(' · '))}</p>
+        <p style="margin:0 0 8px; font-weight:700; font-size:1.05rem;">ไม่พบข้อร้องเรียนที่ตรงกับเงื่อนไขตัวกรองที่เลือก (0 รายการ)</p>
+        <p style="margin:0 0 12px; font-size:0.95rem; color:var(--text-secondary);">เงื่อนไขปัจจุบัน: ${escHtml(parts.join(' · '))}</p>
         <button type="button" class="btn btn-primary btn-sm" onclick="window.__resetAllFilters()">ล้างตัวกรองทั้งหมดเพื่อกลับสู่ 19,988,450 แถว</button>
       </div>
     `;
@@ -583,14 +613,14 @@ function updatePerfStrip() {
   const aTxt = state.perf.initMs !== null ? `${state.perf.initMs} ms` : '— ms';
   const bTxt = state.perf.lastFilterMs !== null ? `${state.perf.lastFilterMs} ms` : '< 20 ms';
   document.getElementById('perfMetricsStrip').textContent =
-    `A (โหลดหน้าแรก): ${aTxt} (เกณฑ์ ≤ 3,000 ms) · B (ตอบสนองตัวกรอง): ${bTxt} (เกณฑ์ ≤ 1,000 ms)`;
+    `A (โหลดแรก): ${aTxt} (เกณฑ์ ≤3,000 ms) · B (กรอง): ${bTxt} (เกณฑ์ ≤1,000 ms)`;
 }
 
 function renderOverview(snap) {
   const baseRows = state.data.metadata.rows_total;
   const share = (snap.totalN / baseRows) * 100;
   document.getElementById('kpiTotalComplaints').textContent = fmtInt(snap.totalN);
-  document.getElementById('kpiTotalShare').textContent = `${fmtFloat(share, 2)}% ของทั้งหมด (${fmtInt(baseRows)} แถว)`;
+  document.getElementById('kpiTotalShare').textContent = `${fmtFloat(share, 2)}% ของข้อมูลทั้งหมด (${fmtInt(baseRows)} เรื่อง)`;
   const shareBar = document.getElementById('kpiShareBar');
   if (shareBar) shareBar.style.width = `${Math.max(2, Math.min(100, share))}%`;
   const trendSpark = document.getElementById('kpiTrendSpark');
@@ -602,7 +632,7 @@ function renderOverview(snap) {
 
   document.getElementById('kpiTimelyPct').textContent = snap.totalN ? `${fmtFloat(snap.timelyPct, 2)}%` : '—';
   document.getElementById('kpiTimelyDetail').textContent =
-    `Yes: ${fmtInt(snap.yesN)} | ล่าช้า (No): ${fmtInt(snap.noN)}`;
+    `ตอบทัน: ${fmtInt(snap.yesN)} | ตอบช้า: ${fmtInt(snap.noN)} เรื่อง`;
   const timelyBar = document.getElementById('kpiTimelyBar');
   if (timelyBar) timelyBar.style.width = `${snap.totalN ? Math.min(100, snap.timelyPct) : 0}%`;
   const timelyRing = document.getElementById('kpiTimelyRing');
@@ -615,14 +645,14 @@ function renderOverview(snap) {
     ? `${fmtFloat(ps.mean, 2)} / ${fmtInt(ps.median)} วัน`
     : '—';
   document.getElementById('kpiProcDetail').textContent = snap.totalN
-    ? `เฉลี่ย ${fmtFloat(ps.mean, 2)} · มัธยฐาน ${fmtInt(ps.median)} · P95 = ${fmtInt(ps.p95)} วัน`
+    ? `ค่ากลาง ${fmtInt(ps.median)} วัน · 95% ส่งต่อจบภายใน ${fmtInt(ps.p95)} วัน`
     : 'ไม่มีข้อมูล';
 
   const gt30Pct = snap.totalN ? (snap.gt30Cnt / snap.totalN) * 100 : 0;
   const negPct = snap.totalN ? (snap.negCnt / snap.totalN) * 100 : 0;
   document.getElementById('kpiAnomalies').textContent = `${fmtInt(snap.gt30Cnt)} / ${fmtInt(snap.negCnt)}`;
   document.getElementById('kpiAnomaliesDetail').textContent =
-    `>30 วัน: ${fmtFloat(gt30Pct, 2)}% | <0 วัน: ${fmtFloat(negPct, 3)}%`;
+    `ส่งช้า >30 วัน: ${fmtFloat(gt30Pct, 2)}% | วันที่ติดลบ: ${fmtFloat(negPct, 3)}%`;
   const anomBar = document.getElementById('kpiAnomalyBar');
   if (anomBar) anomBar.style.width = `${snap.totalN ? Math.min(100, Math.max(4, (gt30Pct + negPct) * 8)) : 0}%`;
 
@@ -657,14 +687,15 @@ function renderOverview(snap) {
     chTrend.setOption({
       animationDuration: 200,
       tooltip: { ...CHART_TOOLTIP_STYLE, trigger: 'axis', valueFormatter: (v) => `${fmtInt(v)} เรื่อง` },
-      grid: { left: 68, right: 24, top: 36, bottom: 36 },
-      xAxis: { type: 'category', data: xCats, axisLabel: { color: PALETTE.muted } },
+      grid: { left: 72, right: 24, top: 38, bottom: 38 },
+      xAxis: { type: 'category', data: xCats, axisLabel: { color: PALETTE.text, fontSize: 12.5 } },
       yAxis: {
         type: 'value',
         name: 'เรื่อง',
-        nameTextStyle: { color: PALETTE.muted },
+        nameTextStyle: { color: PALETTE.muted, fontSize: 12.5 },
         axisLabel: {
-          color: PALETTE.muted,
+          color: PALETTE.text,
+          fontSize: 12.5,
           formatter: (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
         },
         splitLine: { lineStyle: { color: PALETTE.grid, type: 'dashed' } },
@@ -709,9 +740,9 @@ function renderOverview(snap) {
     }
     setWsn(
       'wsnTrend',
-      `ยอดร้องเรียนช่วง ${xCats[0] || '-'}–${xCats[xCats.length - 1] || '-'} รวม ${fmtInt(snap.totalN)} เรื่อง สูงสุดที่ ${maxLabel} (${fmtInt(maxVal)} เรื่อง)`,
-      'ปริมาณข้อร้องเรียนขยายตัวสูงหลังปี 2020 ตามการใช้งานบริการทางการเงินและรายงานเครดิตดิจิทัล',
-      'วางแผนอัตรากำลังและระบบคัดกรองอัตโนมัติรองรับช่วง Peak และเตือนข้อมูลบางส่วนของเดือน 2026-12'
+      `ช่วงปี ${xCats[0] || '-'}–${xCats[xCats.length - 1] || '-'} มีเรื่องร้องเรียนรวม ${fmtInt(snap.totalN)} เรื่อง โดยปี ${maxLabel} สูงสุดที่ ${fmtInt(maxVal)} เรื่อง`,
+      'ปริมาณคำร้องพุ่งตัวแรงหลังปี 2020 ตามการใช้บริการการเงินออนไลน์และระบบรายงานเครดิตดิจิทัล',
+      'เตรียมระบบคัดกรองอัตโนมัติและจัดสรรพนักงานรับช่วงปริมาณงานสูงสุด (โดยหมายเหตุว่าปี 2026 ตัดยอดถึง 19 ธ.ค.)'
     );
   }
 
@@ -740,12 +771,13 @@ function renderOverview(snap) {
           return `<strong>${escHtml(rec.name)}</strong><br/>จำนวน: ${fmtInt(rec.n)} เรื่อง (${fmtFloat(pct, 2)}%)<br/>ตอบทันเวลา: ${fmtFloat(tPct, 2)}%`;
         },
       },
-      grid: { left: 175, right: 56, top: 14, bottom: 34 },
+      grid: { left: 190, right: 64, top: 14, bottom: 36 },
       xAxis: {
         type: 'value',
         min: 0,
         axisLabel: {
-          color: PALETTE.muted,
+          color: PALETTE.text,
+          fontSize: 12.5,
           formatter: (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
         },
         splitLine: { lineStyle: { color: PALETTE.grid, type: 'dashed' } },
@@ -753,7 +785,7 @@ function renderOverview(snap) {
       yAxis: {
         type: 'category',
         data: rev.map((r) => formatAxisAlias(r.name, 22)),
-        axisLabel: { color: PALETTE.text, fontSize: 11, fontWeight: 500 },
+        axisLabel: { color: PALETTE.text, fontSize: 12.5, fontWeight: 600 },
       },
       series: [{
         type: 'bar',
@@ -762,8 +794,9 @@ function renderOverview(snap) {
         label: {
           show: true,
           position: 'right',
-          color: PALETTE.muted,
-          fontSize: 10.5,
+          color: PALETTE.text,
+          fontSize: 12,
+          fontWeight: 700,
           formatter: (p) => formatCompactCount(p.value),
         },
         data: rev.map((r, i) => ({
@@ -793,9 +826,9 @@ function renderOverview(snap) {
     const topPct = topP && snap.totalN ? (topP.n / snap.totalN) * 100 : 0;
     setWsn(
       'wsnProducts',
-      topP ? `${shortLabel(topP.name, 34)} สูงสุด ${fmtInt(topP.n)} เรื่อง (${fmtFloat(topPct, 2)}% ของฐาน ${fmtInt(snap.totalN)})` : 'ไม่มีข้อมูล',
-      'เกิด Class Imbalance ชัดเจนระหว่างหมวดรายงานเครดิตกับผลิตภัณฑ์สินเชื่ออื่น',
-      'แยกตัวชี้วัดและโมเดลตรวจสอบตามหมวดผลิตภัณฑ์ ไม่ใช้ค่าเฉลี่ยรวมทั้งพอร์ตบดบังหมวดรอง'
+      topP ? `${formatAxisAlias(topP.name, 30)} สูงเป็นอันดับ 1 ที่ ${fmtInt(topP.n)} เรื่อง (คิดเป็น ${fmtFloat(topPct, 2)}% จากทั้งหมด ${fmtInt(snap.totalN)})` : 'ไม่มีข้อมูล',
+      'ข้อมูลกระจุกอยู่แค่กลุ่มรายงานเครดิตเพียงกลุ่มเดียวเกิน 82% ทำให้ค่าเฉลี่ยรวมถูกกลุ่มนี้ดึงไปทั้งหมด (Class Imbalance)',
+      'แยกวัดผลและตั้งทีมดูแลรายผลิตภัณฑ์ ไม่ใช้ตัวเลขรวมทั้งพอร์ตมากลบปัญหาของสินเชื่อกลุ่มย่อย'
     );
   }
 
@@ -824,12 +857,13 @@ function renderOverview(snap) {
           return `<strong>${escHtml(rec.name)}</strong><br/>จำนวน: ${fmtInt(rec.n)} เรื่อง (${fmtFloat(pct, 2)}%)<br/>ตอบทันเวลา: ${fmtFloat(tPct, 2)}%`;
         },
       },
-      grid: { left: 175, right: 56, top: 14, bottom: 34 },
+      grid: { left: 190, right: 64, top: 14, bottom: 36 },
       xAxis: {
         type: 'value',
         min: 0,
         axisLabel: {
-          color: PALETTE.muted,
+          color: PALETTE.text,
+          fontSize: 12.5,
           formatter: (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
         },
         splitLine: { lineStyle: { color: PALETTE.grid, type: 'dashed' } },
@@ -837,7 +871,7 @@ function renderOverview(snap) {
       yAxis: {
         type: 'category',
         data: revC.map((r) => formatAxisAlias(r.name, 22)),
-        axisLabel: { color: PALETTE.text, fontSize: 11, fontWeight: 500 },
+        axisLabel: { color: PALETTE.text, fontSize: 12.5, fontWeight: 600 },
       },
       series: [{
         type: 'bar',
@@ -846,8 +880,9 @@ function renderOverview(snap) {
         label: {
           show: true,
           position: 'right',
-          color: PALETTE.muted,
-          fontSize: 10.5,
+          color: PALETTE.text,
+          fontSize: 12,
+          fontWeight: 700,
           formatter: (p) => formatCompactCount(p.value),
         },
         data: revC.map((r, i) => ({
@@ -877,9 +912,9 @@ function renderOverview(snap) {
     const top3Pct = totalCompFiltered ? (top3Sum / totalCompFiltered) * 100 : 0;
     setWsn(
       'wsnCompanies',
-      `3 บริษัทแรก (กลุ่มเครดิตบูโร) รวม ${fmtInt(top3Sum)} เรื่อง (${fmtFloat(top3Pct, 2)}% จากบริษัทที่กรองทั้งหมด)`,
-      'ข้อร้องเรียนกระจุกตัวสูงในผู้ให้บริการข้อมูลเครดิตรายใหญ่ไม่กี่รายจากทั้งหมด 8,283 แห่ง',
-      'กำกับดูแลคุณภาพข้อมูลเครดิตและอัตราข้อผิดพลาดรายไตรมาสใน Top 3 เป็นลำดับแรก'
+      `แค่ 3 บริษัทเครดิตบูโรชั้นนำรวมกันมีคำร้องถึง ${fmtInt(top3Sum)} เรื่อง (คิดเป็น ${fmtFloat(top3Pct, 2)}% จากบริษัทที่กรองทั้งหมด)`,
+      'ข้อร้องเรียนกระจุกอยู่ที่บริษัทยักษ์ใหญ่ด้านข้อมูลเครดิตเพียงไม่กี่รายจากทั้งหมด 8,283 แห่งทั่วประเทศ',
+      'เร่งตรวจสอบคุณภาพข้อมูลและแก้ข้อผิดพลาดในระบบของ 3 บริษัทยักษ์ใหญ่เป็นอันดับแรกจะลดปัญหาได้มากที่สุด'
     );
   }
 
@@ -892,27 +927,40 @@ function renderOverview(snap) {
       .filter((x) => x.n > 0);
     chChan.setOption({
       animationDuration: 200,
-      tooltip: { ...CHART_TOOLTIP_STYLE, trigger: 'axis', axisPointer: { type: 'cross' } },
-      legend: { bottom: 0, textStyle: { color: PALETTE.text } },
-      grid: { left: 66, right: 62, top: 36, bottom: 52 },
-      xAxis: { type: 'category', data: rowsV.map((r) => r.name), axisLabel: { color: PALETTE.text } },
+      tooltip: {
+        ...CHART_TOOLTIP_STYLE,
+        trigger: 'axis',
+        axisPointer: { type: 'cross' },
+        formatter: (items) => {
+          const idx = items[0].dataIndex;
+          const r = rowsV[idx];
+          const tPct = r.n ? (r.yes / r.n) * 100 : 0;
+          return `<strong>${escHtml(r.name)} (${escHtml(CHANNEL_ALIASES[r.name] || r.name)})</strong><br/>จำนวนเรื่อง: ${fmtInt(r.n)} เรื่อง<br/>ตอบทันเวลา: ${fmtFloat(tPct, 2)}%`;
+        },
+      },
+      legend: { bottom: 0, textStyle: { color: PALETTE.text, fontSize: 13 } },
+      grid: { left: 70, right: 68, top: 38, bottom: 54 },
+      xAxis: { type: 'category', data: rowsV.map((r) => CHANNEL_ALIASES[r.name] || r.name), axisLabel: { color: PALETTE.text, fontSize: 12, fontWeight: 600 } },
       yAxis: [
         {
           type: 'value',
-          name: 'เรื่อง',
+          name: 'จำนวนเรื่อง',
+          nameTextStyle: { color: PALETTE.muted, fontSize: 12.5 },
           min: 0,
           axisLabel: {
-            color: PALETTE.muted,
+            color: PALETTE.text,
+            fontSize: 12,
             formatter: (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
           },
           splitLine: { lineStyle: { color: PALETTE.grid } },
         },
         {
           type: 'value',
-          name: 'Timely %',
+          name: 'ทันเวลา %',
+          nameTextStyle: { color: PALETTE.emerald, fontSize: 12.5 },
           min: 80,
           max: 100,
-          axisLabel: { color: PALETTE.emerald, formatter: '{value}%' },
+          axisLabel: { color: PALETTE.emerald, fontSize: 12, formatter: '{value}%' },
           splitLine: { show: false },
         },
       ],
@@ -939,9 +987,9 @@ function renderOverview(snap) {
     const webPct = webRec && snap.totalN ? (webRec.n / snap.totalN) * 100 : 0;
     setWsn(
       'wsnChannels',
-      webRec ? `ช่องทาง Web ครองสัดส่วน ${fmtFloat(webPct, 2)}% (${fmtInt(webRec.n)} เรื่อง) จาก ${rowsV.length} ช่องทาง` : 'แสดงช่องทางตามตัวกรองปัจจุบัน',
-      'ช่องทางดิจิทัลเป็นจุดรับเรื่องหลัก ขณะที่ช่องทางอ้างอิง/เอกสารอาจมีเวลาประมวลผลและสัดส่วนล่าช้าต่างกัน',
-      'ปรับระบบนำเข้าข้อมูลจาก Postal/Fax/Referral ให้เป็นดิจิทัลมาตรฐานเดียวกับช่องทาง Web'
+      webRec ? `คนส่วนใหญ่ยื่นเรื่องผ่านเว็บไซต์ (Web) สูงถึง ${fmtFloat(webPct, 2)}% (${fmtInt(webRec.n)} เรื่อง) จากทั้งหมด ${rowsV.length} ช่องทาง` : 'แสดงช่องทางตามตัวกรองปัจจุบัน',
+      'ช่องทางออนไลน์ทำงานได้เร็วและทันเวลาสูง แต่ช่องทางส่งต่อเอกสาร/จดหมายมักมีขั้นตอนส่งต่อเพิ่มทำให้ตอบช้ากว่า',
+      'ปรับระบบรับเรื่องจากไปรษณีย์ แฟกซ์ และช่องทางส่งต่อ (Referral) ให้เข้าสู่ระบบดิจิทัลอัตโนมัติเหมือนหน้าเว็บ'
     );
   }
 
@@ -961,28 +1009,28 @@ function renderInsights(snap) {
 
   const cards = [
     {
-      id: 'INS-01 · การกระจุกตัวเชิงโครงสร้าง',
-      title: 'กลุ่ม Credit Reporting เป็นจุดเจ็บปวดหลักของข้อร้องเรียนทั้งหมด',
-      body: `กลุ่ม ${shortLabel(prods[0], 48)} มีจำนวน ${fmtInt(topPN)} เรื่อง (${fmtFloat(topPPct, 2)}% ในขอบเขตปัจจุบัน; ฐานเต็ม 14,247,451 จาก ${fmtInt(baseRows)} เรื่อง หรือ 71.28%) โดยหัวข้อหลักคือข้อมูลบนรายงานเครดิตไม่ถูกต้อง`,
-      action: 'สร้างระบบตรวจความถูกต้องของรายงานเครดิตเชิงรุกและตั้งเกณฑ์ SLA แยกเฉพาะสำหรับบริษัทเครดิตบูโร Top 3',
+      id: 'สรุป 1 · กลุ่มที่ถูกร้องเรียนมากที่สุด',
+      title: 'เรื่องรายงานเครดิต (Credit Reporting) เป็นปัญหาใหญ่สุดถึง 71.28%',
+      body: `กลุ่ม ${shortLabel(prods[0], 48)} มีจำนวน ${fmtInt(topPN)} เรื่อง (${fmtFloat(topPPct, 2)}% ในขอบเขตที่เลือก; จากฐานเต็ม 14,247,451 จาก ${fmtInt(baseRows)} เรื่อง) สาเหตุหลักคือข้อมูลในเครดิตบูโรไม่ถูกต้อง`,
+      action: 'ตั้งระบบตรวจสอบความถูกต้องของข้อมูลเครดิตเชิงรุก และตั้งเกณฑ์ติดตามเวลาตอบกลับ (SLA) เฉพาะสำหรับเครดิตบูโร Top 3',
     },
     {
-      id: 'INS-02 · แนวโน้มการเติบโตตามเวลา',
-      title: 'ปริมาณข้อร้องเรียนพุ่งสูงแบบก้าวกระโดดหลังปี 2020',
-      body: `ยอดคำร้องรายปีขยายตัวจาก 444,212 เรื่องในปี 2020 เป็น 2,734,252 (ปี 2024), 5,442,904 (ปี 2025) และแตะ 7,306,153 เรื่องในปี 2026 (ข้อมูลถึง 19 ธ.ค. 2026)`,
-      action: 'เตรียมระบบจัดคิวส่งต่ออัตโนมัติ (Automated Routing) และขยายขีดความสามารถรองรับปริมาณเรื่องรายเดือน',
+      id: 'สรุป 2 · แนวโน้มพุ่งขึ้นตามเวลา',
+      title: 'ปริมาณคำร้องพุ่งสูงถึง 16 เท่าหลังปี 2020 และยังไม่ชะลอตัว',
+      body: `จำนวนเรื่องต่อปีเพิ่มขึ้นจาก 444,212 เรื่อง (ปี 2020) เป็น 2,734,252 (ปี 2024) → 5,442,904 (ปี 2025) และแตะ 7,306,153 เรื่องในปี 2026 (ข้อมูลถึง 19 ธ.ค. 2026)`,
+      action: 'เตรียมระบบจัดคิวส่งต่อเรื่องอัตโนมัติ (Automated Routing) และวางแผนกำลังคนรองรับปริมาณเรื่องรายเดือนที่เพิ่มขึ้น',
     },
     {
-      id: 'INS-03 · ความต่างของ SLA แบบแบ่งชั้น',
-      title: 'อัตราตอบกลับทันเวลาโดยรวม 99.41% แต่บางกลุ่มผลิตภัณฑ์ล่าช้าสูงกว่าค่าเฉลี่ย',
-      body: `ในฐานข้อมูลเต็ม กลุ่ม Credit Reporting ตอบทันเวลา 99.90% แต่ Debt Collection อยู่ที่ 96.48% และ Mortgage อยู่ที่ 98.00% (ในขอบเขตที่กรองขณะนี้อัตราตอบทันเวลาคือ ${fmtFloat(snap.timelyPct, 2)}% | ล่าช้า ${fmtInt(snap.noN)} เรื่อง)`,
-      action: 'ติดตาม SLA แบบแยกชั้น (Stratified SLA) ตามหมวดผลิตภัณฑ์แทนการใช้ค่าเฉลี่ยรวมที่ถูกกลุ่มใหญ่กลบปัญหา',
+      id: 'สรุป 3 · ความต่างของคุณภาพการตอบกลับ (SLA)',
+      title: 'ภาพรวมตอบทันเวลา 99.41% แต่กลุ่มทวงถามหนี้ตอบช้ากว่ากลุ่มอื่นชัดเจน',
+      body: `กลุ่มรายงานเครดิตตอบทันเวลาสูงถึง 99.90% จึงดึงภาพรวมให้ดูดี ทั้งที่กลุ่มทวงถามหนี้ (Debt Collection) ทำได้เพียง 96.48% และสินเชื่อบ้าน 98.00% (ในขอบเขตที่เลือกขณะนี้ทันเวลา ${fmtFloat(snap.timelyPct, 2)}% | ช้า ${fmtInt(snap.noN)} เรื่อง)`,
+      action: 'ติดตามความตรงเวลา (SLA) แยกทีละกลุ่มบริการ (Stratified) แทนการดูตัวเลขเฉลี่ยรวมที่ถูกกลุ่มเครดิตกลบปัญหา',
     },
     {
-      id: 'INS-04 · การกระจายตัวและค่าผิดปกติ',
-      title: 'ส่งต่อเรื่องทันทีในวันเดียวเป็นส่วนใหญ่ แต่พบหางยาวและวันที่ผิดปกติ',
-      body: `เวลาส่งต่อเรื่องในขอบเขตนี้มีค่า Mean = ${fmtFloat(ps.mean, 2)} วัน, Median = ${fmtInt(ps.median)} วัน, P95 = ${fmtInt(ps.p95)} วัน แต่พบกรณีเกิน 30 วันจำนวน ${fmtInt(snap.gt30Cnt)} เรื่อง และวันที่ติดลบ (<0 วัน) จำนวน ${fmtInt(snap.negCnt)} เรื่อง`,
-      action: 'ตั้งแจ้งเตือนเมื่อระยะเวลาส่งต่อเกินเกณฑ์ P95 (1 วัน) หรือ > 30 วัน และติดธง (Flag) แถวติดลบก่อนคำนวณ KPI',
+      id: 'สรุป 4 · ความเร็วส่งต่อและเคสผิดปกติ',
+      title: 'ส่งต่อเรื่องได้ทันทีในวันเดียวกันเป็นส่วนใหญ่ (94.22%) แต่ยังมีกลุ่มค้างนานและวันที่คลาดเคลื่อน',
+      body: `ค่ากลางเวลาส่งต่อ (Median) = ${fmtInt(ps.median)} วัน, 95% จบใน ${fmtInt(ps.p95)} วัน (ค่าเฉลี่ย ${fmtFloat(ps.mean, 2)} วัน) แต่พบเคสค้างเกิน 30 วันถึง ${fmtInt(snap.gt30Cnt)} เรื่อง และวันที่ติดลบ (<0 วัน) อีก ${fmtInt(snap.negCnt)} เรื่อง`,
+      action: 'ตั้งระบบเตือนอัตโนมัติทันทีเมื่อคำร้องค้างส่งต่อเกิน 1 วัน (เกณฑ์ P95) หรือเกิน 30 วัน และติดธงแยกเคสวันที่ติดลบก่อนคำนวณรายงาน',
     },
   ];
 
@@ -1003,8 +1051,8 @@ function renderEda(snap) {
   const statsBody = document.getElementById('edaStatsBody');
   if (statsBody) {
     const rows = [
-      { label: 'processing_days (วัน)', s: ps, dec: 4 },
-      { label: 'received_year (ปี ค.ศ.)', s: ys, dec: 2 },
+      { label: 'เวลาส่งต่อเรื่อง (processing_days · วัน)', s: ps, dec: 4 },
+      { label: 'ปีที่รับข้อร้องเรียน (received_year · ค.ศ.)', s: ys, dec: 2 },
     ];
     statsBody.innerHTML = rows.map(({ label, s, dec }) => `
       <tr>
@@ -1026,9 +1074,9 @@ function renderEda(snap) {
 
     setWsn(
       'wsnStats',
-      `processing_days มี Mean=${fmtFloat(ps.mean, 2)}, Median=${fmtInt(ps.median)}, P95=${fmtInt(ps.p95)} วัน; received_year มี Median=${fmtInt(ys.median)}, IQR=${fmtInt(ys.iqr)}`,
-      'ระยะเวลาส่งต่อมีความเบ้สูง (Std > Mean เกือบ 10 เท่า) จึงควรใช้ Median/P95 ร่วมกับ Mean เสมอ',
-      'ติดตามค่า IQR/Z-score Outliers เป็น KPI แยก ไม่ตัดแถวทิ้งเพื่อรักษาความจริง 100%'
+      `เวลาส่งต่อส่วนใหญ่จบที่ ${fmtInt(ps.median)} วัน (P95 = ${fmtInt(ps.p95)} วัน) แต่ค่าเฉลี่ยถูกเคสค้างนานดึงไปอยู่ที่ ${fmtFloat(ps.mean, 2)} วัน · ปีรับเรื่องมีค่ากลางที่ ${fmtInt(ys.median)}`,
+      'เพราะค่าเฉลี่ยโดนเคสส่งช้าสุดโต่งดึงสูง (ส่วนเบี่ยงเบน Std มากกว่าค่าเฉลี่ยเกือบ 10 เท่า) การดูแค่ค่าเฉลี่ยจะทำให้เข้าใจผิดได้',
+      'ให้ใช้ "ค่ากลาง (Median)" และ "P95" คู่กับค่าเฉลี่ยเสมอ และแยกเก็บเคสผิดปกติไว้ติดตามโดยไม่ตัดแถวทิ้ง'
     );
   }
 
@@ -1052,18 +1100,20 @@ function renderEda(snap) {
           return `<strong>ช่วง: ${escHtml(labels[i])}</strong><br/>จำนวน: ${fmtInt(cnt)} แถว (${fmtFloat(pct, 3)}%)`;
         },
       },
-      grid: { left: 68, right: 20, top: 36, bottom: 56 },
+      grid: { left: 74, right: 22, top: 38, bottom: 62 },
       xAxis: {
         type: 'category',
         data: labels,
-        axisLabel: { color: PALETTE.text, rotate: 28, fontSize: 11 },
+        axisLabel: { color: PALETTE.text, rotate: 28, fontSize: 12 },
       },
       yAxis: {
         type: 'value',
         min: 0,
-        name: useLog ? 'log10(จำนวนแถว)' : 'จำนวนแถว',
+        name: useLog ? 'สเกล log10 (จำนวน)' : 'จำนวนแถว',
+        nameTextStyle: { color: PALETTE.muted, fontSize: 12.5 },
         axisLabel: {
-          color: PALETTE.muted,
+          color: PALETTE.text,
+          fontSize: 12,
           formatter: (v) => (useLog ? `10^${v}` : v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
         },
         splitLine: { lineStyle: { color: PALETTE.grid } },
@@ -1084,9 +1134,9 @@ function renderEda(snap) {
     const day0Pct = snap.totalN ? (day0Cnt / snap.totalN) * 100 : 0;
     setWsn(
       'wsnHistPdays',
-      `ส่งต่อวันเดียวกัน (0 วัน) สูงถึง ${fmtInt(day0Cnt)} เรื่อง (${fmtFloat(day0Pct, 2)}%) ขณะที่ >30 วันมี ${fmtInt(snap.gt30Cnt)} และ <0 วันมี ${fmtInt(snap.negCnt)} เรื่อง`,
-      'สเกล Linear มองไม่เห็นแท่งหางยาว (31–365+ วัน) จึงต้องมี Log10 Scale เพื่อสื่อสารความเสี่ยงทั้งหมด',
-      'ใช้ปุ่มสลับ Log/Linear ประกอบคำชี้แจง และตั้งระบบตรวจจับเฉพาะเคสเกิน P95 (1 วัน)'
+      `ส่งต่อทันทีวันเดียวกัน (0 วัน) สูงถึง ${fmtInt(day0Cnt)} เรื่อง (${fmtFloat(day0Pct, 2)}%) ส่วนกลุ่มค้างเกิน 30 วันมี ${fmtInt(snap.gt30Cnt)} เรื่อง และวันที่ติดลบมี ${fmtInt(snap.negCnt)} เรื่อง`,
+      'สเกลปกติ (Linear) มองแทบไม่เห็นแท่งสีแดง (31–365+ วัน) จึงต้องมีปุ่ม Log10 เพื่อให้เห็นเคสล่าช้าทั้งหมดชัดเจน',
+      'ใช้สเกล Log10 อธิบายภาพรวมจุดเสี่ยง และตั้งแจ้งเตือนอัตโนมัติสำหรับทุกเคสที่ใช้เวลาเกิน 1 วัน (P95)'
     );
   }
 
@@ -1108,28 +1158,30 @@ function renderEda(snap) {
         },
       },
       grid: [
-        { left: '10%', right: '56%', top: 36, bottom: 38 },
-        { left: '58%', right: '6%', top: 36, bottom: 38 },
+        { left: '11%', right: '56%', top: 38, bottom: 42 },
+        { left: '59%', right: '6%', top: 38, bottom: 42 },
       ],
       xAxis: [
-        { type: 'category', gridIndex: 0, data: ['processing_days'], axisLabel: { color: PALETTE.text, fontWeight: 700 } },
-        { type: 'category', gridIndex: 1, data: ['received_year'], axisLabel: { color: PALETTE.text, fontWeight: 700 } },
+        { type: 'category', gridIndex: 0, data: ['เวลาส่งต่อ (วัน)'], axisLabel: { color: PALETTE.text, fontWeight: 700, fontSize: 12.5 } },
+        { type: 'category', gridIndex: 1, data: ['ปีที่รับเรื่อง (ค.ศ.)'], axisLabel: { color: PALETTE.text, fontWeight: 700, fontSize: 12.5 } },
       ],
       yAxis: [
         {
           type: 'value',
           gridIndex: 0,
-          name: 'วัน (Full Min..Max)',
-          axisLabel: { color: PALETTE.muted },
+          name: 'วัน (Min–Max)',
+          nameTextStyle: { color: PALETTE.muted, fontSize: 12 },
+          axisLabel: { color: PALETTE.text, fontSize: 12 },
           splitLine: { lineStyle: { color: PALETTE.grid } },
         },
         {
           type: 'value',
           gridIndex: 1,
           name: 'ปี ค.ศ.',
+          nameTextStyle: { color: PALETTE.muted, fontSize: 12 },
           min: 2010,
           max: 2027,
-          axisLabel: { color: PALETTE.muted, formatter: (v) => String(v) },
+          axisLabel: { color: PALETTE.text, fontSize: 12, formatter: (v) => String(v) },
           splitLine: { lineStyle: { color: PALETTE.grid } },
         },
       ],
@@ -1155,9 +1207,9 @@ function renderEda(snap) {
 
     setWsn(
       'wsnBoxplots',
-      `processing_days มี Q1=Q2=Q3=${fmtInt(ps.median)} วัน (Max=${fmtInt(ps.max)}); received_year มี Q1=${fmtInt(ys.q1)}, Median=${fmtInt(ys.median)}, Q3=${fmtInt(ys.q3)}`,
-      'ตัวแปรเวลาส่งต่อเบ้ขวารุนแรง (94.22% ส่งวันเดียวกัน) ส่วนปีรับเรื่องเบ้ซ้ายมาก (75% เกิดในปี 2024–2026)',
-      'ใช้ Median/P95 และระบุฐานนับแทน Mean เดี่ยวสำหรับ SLA และใช้น้ำหนักตามช่วงปีเมื่อเทียบย้อนหลัง'
+      `เวลาส่งต่อมี 75% แรกจบภายใน ${fmtInt(ps.q3)} วัน (ค่าสูงสุด ${fmtInt(ps.max)} วัน) ส่วนปีรับเรื่องมี 50% ตรงกลางอยู่ในช่วงปี ${fmtInt(ys.q1)}–${fmtInt(ys.q3)} (ค่ากลาง ${fmtInt(ys.median)})`,
+      'ข้อมูลเวลาส่งต่อกองอยู่ที่ 0 วันถึง 94.22% ขณะที่ปริมาณเรื่อง 75% เพิ่งมาอัดแน่นในช่วง 3 ปีล่าสุด (2024–2026)',
+      'ใช้ค่ากลางและ P95 แทนค่าเฉลี่ยเวลาวัดผล SLA และคิดสัดส่วน (%) เมื่อเทียบข้อมูลปีเก่ากับปีล่าสุด'
     );
   }
 
@@ -1176,14 +1228,16 @@ function renderEda(snap) {
     chHistYr.setOption({
       animationDuration: 200,
       tooltip: { ...CHART_TOOLTIP_STYLE, trigger: 'axis', valueFormatter: (v) => `${fmtInt(v)} เรื่อง` },
-      grid: { left: 66, right: 20, top: 36, bottom: 38 },
-      xAxis: { type: 'category', data: xY, axisLabel: { color: PALETTE.text } },
+      grid: { left: 70, right: 22, top: 38, bottom: 40 },
+      xAxis: { type: 'category', data: xY, axisLabel: { color: PALETTE.text, fontSize: 12.5 } },
       yAxis: {
         type: 'value',
         min: 0,
         name: 'จำนวนเรื่อง',
+        nameTextStyle: { color: PALETTE.muted, fontSize: 12.5 },
         axisLabel: {
-          color: PALETTE.muted,
+          color: PALETTE.text,
+          fontSize: 12,
           formatter: (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
         },
         splitLine: { lineStyle: { color: PALETTE.grid } },
@@ -1200,7 +1254,7 @@ function renderEda(snap) {
         },
         markLine: hasMedBar ? {
           symbol: ['none', 'none'],
-          label: { formatter: `Median: ${medYearStr}`, color: '#065f46', fontWeight: 700 },
+          label: { formatter: `ค่ากลาง: ${medYearStr}`, color: '#065f46', fontWeight: 700, fontSize: 12.5 },
           lineStyle: { color: '#047857', type: 'dashed', width: 2 },
           data: [{ xAxis: medYearStr }],
         } : undefined,
@@ -1211,9 +1265,9 @@ function renderEda(snap) {
     const recent3Pct = snap.totalN ? (recent3Sum / snap.totalN) * 100 : 0;
     setWsn(
       'wsnHistYear',
-      `Q1 = ${fmtInt(ys.q1)}, Median = ${fmtInt(ys.median)}, Q3 = ${fmtInt(ys.q3)} โดยช่วง 2024–2026 คิดเป็น ${fmtFloat(recent3Pct, 2)}% ของขอบเขตนี้`,
-      'การกระจายตัวเบ้ซ้ายสูงมาก (ข้อมูลส่วนใหญ่เพิ่งเกิดในช่วง 3 ปีล่าสุด) จึงห้ามเทียบปริมาณดิบยุคแรกกับปัจจุบันตรงๆ',
-      'ใช้อัตราส่วน (%) หรือการแบ่งช่วงปี (ก่อน/หลัง 2020) เมื่อประเมินแนวโน้มระยะยาว'
+      `ช่วงปี 2024–2026 เพียง 3 ปี คิดเป็นสัดส่วนสูงถึง ${fmtFloat(recent3Pct, 2)}% ของข้อมูลทั้งหมด (ค่ากลางอยู่ที่ปี ${fmtInt(ys.median)})`,
+      'ข้อมูลกองอยู่ช่วง 3 ปีล่าสุดมากกว่า 12 ปีแรกหลายเท่า จึงห้ามนำจำนวนดิบของยุคแรกมาเทียบตรงๆ โดยไม่ปรับสัดส่วน',
+      'ใช้สัดส่วน (%) หรือแบ่งช่วงเปรียบเทียบก่อน–หลังปี 2020 เพื่อให้เห็นการเปลี่ยนแปลงจริงอย่างยุติธรรม'
     );
   }
 
@@ -1239,26 +1293,27 @@ function renderEda(snap) {
           return `<strong>${escHtml(r.name)}</strong><br/>Timely: ${fmtFloat(pct, 2)}%<br/>ฐานนับ n = ${fmtInt(r.n)} เรื่อง`;
         },
       },
-      grid: { left: 56, right: 86, top: 38, bottom: 72 },
+      grid: { left: 62, right: 98, top: 38, bottom: 86 },
       xAxis: {
         type: 'category',
-        data: top8.map((r) => `${formatAxisAlias(r.name, 16)}\n(n=${r.n >= 1e6 ? (r.n / 1e6).toFixed(1) + 'M' : (r.n / 1e3).toFixed(0) + 'K'})`),
-        axisLabel: { color: PALETTE.text, rotate: 22, fontSize: 10 },
+        data: top8.map((r) => `${formatAxisAlias(r.name, 14)}\n(n=${r.n >= 1e6 ? (r.n / 1e6).toFixed(1) + 'M' : (r.n / 1e3).toFixed(0) + 'K'})`),
+        axisLabel: { color: PALETTE.text, rotate: 22, fontSize: 11.5, fontWeight: 500 },
       },
       yAxis: {
         type: 'value',
-        name: 'Timely %',
+        name: 'ตอบทันเวลา %',
+        nameTextStyle: { color: PALETTE.muted, fontSize: 12 },
         min: 90,
         max: 100,
-        axisLabel: { color: PALETTE.muted, formatter: '{value}%' },
+        axisLabel: { color: PALETTE.text, fontSize: 12, formatter: '{value}%' },
         splitLine: { lineStyle: { color: PALETTE.grid } },
       },
       series: [{
         type: 'bar',
-        label: { show: true, position: 'top', color: PALETTE.text, fontSize: 10, fontWeight: 700, formatter: '{c}%' },
+        label: { show: true, position: 'top', color: PALETTE.text, fontSize: 12, fontWeight: 700, formatter: '{c}%' },
         markLine: {
           symbol: ['none', 'none'],
-          label: { position: 'end', formatter: `เฉลี่ย\n${avgTimely}%`, color: '#1e40af', fontWeight: 700, fontSize: 10.5 },
+          label: { position: 'end', formatter: `เฉลี่ย\n${avgTimely}%`, color: '#1e40af', fontWeight: 700, fontSize: 12 },
           lineStyle: { color: '#2563eb', type: 'dashed', width: 1.5 },
           data: [{ yAxis: avgTimely }],
         },
@@ -1276,9 +1331,9 @@ function renderEda(snap) {
     const lowPct = lowest && lowest.n ? (lowest.yes / lowest.n) * 100 : 0;
     setWsn(
       'wsnStratified',
-      lowest ? `${formatAxisAlias(lowest.name, 26)} (n=${fmtInt(lowest.n)}) ตอบทันเวลาต่ำสุดใน Top 8 ที่ ${fmtFloat(lowPct, 2)}% เทียบค่าเฉลี่ย ${fmtFloat(avgTimely, 2)}%` : 'ไม่มีข้อมูลเปรียบเทียบแบบแบ่งชั้น',
-      'ค่าเฉลี่ยรวมถูกดึงสูงขึ้นด้วยหมวด Credit Reporting จึงกลบปัญหาการตอบล่าช้าในกลุ่มทวงหนี้/สินเชื่อบ้าน',
-      'ตั้งเป้า SLA และตรวจติดตามแยกตามหมวดผลิตภัณฑ์แทนการใช้ตัวเลขรวมเดียว'
+      lowest ? `${formatAxisAlias(lowest.name, 26)} (จำนวน ${fmtInt(lowest.n)} เรื่อง) ตอบทันเวลาต่ำสุดใน Top 8 เพียง ${fmtFloat(lowPct, 2)}% (ต่ำกว่าเฉลี่ยรวม ${fmtFloat(avgTimely, 2)}%)` : 'ไม่มีข้อมูลเปรียบเทียบแบบแบ่งชั้น',
+      'เพราะกลุ่มรายงานเครดิตตอบทันเกือบ 100% จึงดึงค่าเฉลี่ยรวมให้ดูสวย และกลบปัญหาการตอบช้าในกลุ่มทวงถามหนี้/สินเชื่อบ้าน',
+      'แยกวัดผลและกำหนดเวลาตอบกลับ (SLA) ของกลุ่มทวงถามหนี้และสินเชื่อบ้านออกมาดูแลต่างหาก'
     );
   }
 
@@ -1300,9 +1355,9 @@ function renderEda(snap) {
         position: 'top',
         formatter: (p) => `${escHtml(labels[p.value[0]])} × ${escHtml(labels[p.value[1]])}<br/>Pearson r = <strong>${p.value[2]}</strong>`,
       },
-      grid: { left: 130, right: 24, top: 18, bottom: 96 },
-      xAxis: { type: 'category', data: labels, axisLabel: { rotate: 28, color: PALETTE.text, fontSize: 11 } },
-      yAxis: { type: 'category', data: labels, axisLabel: { color: PALETTE.text, fontSize: 11 } },
+      grid: { left: 150, right: 24, top: 20, bottom: 108 },
+      xAxis: { type: 'category', data: labels, axisLabel: { rotate: 28, color: PALETTE.text, fontSize: 12 } },
+      yAxis: { type: 'category', data: labels, axisLabel: { color: PALETTE.text, fontSize: 12 } },
       visualMap: {
         min: -1,
         max: 1,
@@ -1310,20 +1365,21 @@ function renderEda(snap) {
         orient: 'horizontal',
         left: 'center',
         bottom: 0,
+        textStyle: { fontSize: 12, color: PALETTE.text },
         inRange: { color: ['#dc2626', '#f8fafc', '#2563eb'] },
       },
       series: [{
         type: 'heatmap',
         data: heatData,
-        label: { show: true, fontSize: 11, color: PALETTE.text },
+        label: { show: true, fontSize: 12.5, fontWeight: 600, color: PALETTE.text },
       }],
     }, true);
 
     setWsn(
       'wsnHeatmap',
-      `ปีที่รับเรื่อง ↔ log10(ID) มี r = 0.9036 (รหัสวิ่งตามเวลา) และ ปีรับเรื่อง ↔ processing_days มี r = -0.1292`,
-      'เวลาส่งต่อในยุคหลังมีแนวโน้มลดลงเล็กน้อยตามระบบดิจิทัล แต่ไม่ถือเป็นความสัมพันธ์เชิงสาเหตุ–ผล (Correlation ≠ Causation)',
-      'ใช้ข้อมูลสหสัมพันธ์เพื่อคัดกรองตัวแปรร่วม แต่ต้องตรวจสอบบริบทช่องทางและระบบส่งต่อก่อนสรุปสาเหตุ'
+      `ปีที่รับเรื่องสัมพันธ์กับรหัสคำร้อง (r = 0.90 เพราะเลขวิ่งตามเวลา) และปีใหม่ๆ ส่งต่อเร็วขึ้นเล็กน้อย (r = -0.13)`,
+      'ระยะเวลาส่งต่อในยุคดิจิทัลเร็วขึ้นเล็กน้อย แต่ตัวเลขความสัมพันธ์อย่างเดียวไม่ได้แปลว่าอย่างหนึ่งเป็นต้นเหตุของอีกอย่าง (Correlation ≠ Causation)',
+      'ใช้ตารางนี้ช่วยคัดกรองตัวแปรร่วม แต่ต้องเจาะตรวจดูช่องทางและระบบจริงก่อนสรุปสาเหตุ'
     );
   }
 
@@ -1355,24 +1411,27 @@ function renderEda(snap) {
           return `<strong>${escHtml(d[0])}</strong><br/>ปริมาณ: ${fmtInt(d[1])} เรื่อง<br/>ตอบทันเวลา: ${fmtFloat(d[2], 2)}%<br/>ส่งต่อเฉลี่ย: ${fmtFloat(d[3], 2)} วัน<br/>ผลิตภัณฑ์หลัก: ${escHtml(shortLabel(d[4], 36))}`;
         },
       },
-      grid: { left: 60, right: 24, top: 36, bottom: 48 },
+      grid: { left: 66, right: 26, top: 38, bottom: 54 },
       xAxis: {
         type: 'log',
-        name: 'ปริมาณข้อร้องเรียน (Log10)',
+        name: 'ปริมาณเรื่องร้องเรียน (สเกล Log10)',
         nameLocation: 'middle',
-        nameGap: 30,
+        nameGap: 34,
+        nameTextStyle: { color: PALETTE.text, fontSize: 12.5, fontWeight: 600 },
         axisLabel: {
-          color: PALETTE.muted,
+          color: PALETTE.text,
+          fontSize: 12,
           formatter: (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(0)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
         },
         splitLine: { lineStyle: { color: PALETTE.grid } },
       },
       yAxis: {
         type: 'value',
-        name: 'Timely %',
+        name: 'ตอบทัน %',
+        nameTextStyle: { color: PALETTE.muted, fontSize: 12 },
         min: (v) => Math.max(70, Math.floor(v.min - 2)),
         max: 100.5,
-        axisLabel: { color: PALETTE.muted, formatter: '{value}%' },
+        axisLabel: { color: PALETTE.text, fontSize: 12, formatter: '{value}%' },
         splitLine: { lineStyle: { color: PALETTE.grid } },
       },
       series: [{
@@ -1390,9 +1449,9 @@ function renderEda(snap) {
 
     setWsn(
       'wsnScatter',
-      `Top 80 บริษัทมีสหสัมพันธ์ระหว่าง Log10(ปริมาณเรื่อง) กับ Timely % เท่ากับ r = ${rVal.toFixed(3)}`,
-      'ปริมาณคำร้องมากไม่ได้แปลว่าตอบล่าช้าเสมอไป — บริษัทขนาดกลางบางแห่ง (จุดสีส้ม) มีอัตราตอบทันเวลาต่ำกว่า 95%',
-      'ใช้ป้ายสีแบ่งกลุ่ม SLA เฝ้าระวังบริษัทกลุ่มสีส้มที่มีเวลาส่งต่อเฉลี่ยนานควบคู่กับ Top 3'
+      `Top 80 บริษัทมีค่าสหสัมพันธ์ระหว่างจำนวนเรื่องกับอัตราตอบทันเวลาเท่ากับ r = ${rVal.toFixed(3)} (แทบไม่ขึ้นกับขนาดปริมาณ)`,
+      'บริษัทยักษ์ใหญ่ที่มีเรื่องเยอะไม่ได้ตอบช้าเสมอไป — กลับพบจุดสีส้ม (บริษัทขนาดกลางบางราย) ตอบทันเวลาต่ำกว่า 95%',
+      'ใช้สีแบ่งกลุ่มเป็นสัญญาณเตือน เพื่อเข้ากำกับบริษัทกลุ่มสีส้มที่มีเวลาส่งต่อนานควบคู่กับ 3 บริษัทใหญ่'
     );
   }
 
@@ -1412,23 +1471,25 @@ function renderEda(snap) {
           return `<strong>ขาดร่วมกัน: ${escHtml(r.columns.join(' + '))}</strong><br/>จำนวน: ${fmtInt(r.row_count)} แถว (${fmtFloat(r.pct_of_rows, 2)}%)`;
         },
       },
-      grid: { left: 210, right: 28, top: 14, bottom: 32 },
+      grid: { left: 224, right: 64, top: 14, bottom: 34 },
       xAxis: {
         type: 'value',
         min: 0,
         axisLabel: {
-          color: PALETTE.muted,
+          color: PALETTE.text,
+          fontSize: 12,
           formatter: (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
         },
         splitLine: { lineStyle: { color: PALETTE.grid } },
       },
       yAxis: {
         type: 'category',
-        data: revPat.map((r) => shortLabel(r.columns.join(' + '), 30)),
-        axisLabel: { color: PALETTE.text, fontSize: 11 },
+        data: revPat.map((r) => formatMissingPatternLabel(r.columns)),
+        axisLabel: { color: PALETTE.text, fontSize: 12.5, fontWeight: 500 },
       },
       series: [{
         type: 'bar',
+        label: { show: true, position: 'right', color: PALETTE.text, fontSize: 12, formatter: (p) => formatCompactCount(p.value) },
         data: revPat.map((r) => r.row_count),
         itemStyle: { color: '#6366f1', borderRadius: [0, 4, 4, 0] },
       }],
@@ -1437,9 +1498,9 @@ function renderEda(snap) {
     const topPat = pats[0];
     setWsn(
       'wsnMissing',
-      topPat ? `รูปแบบอันดับ 1 คือขาด ${topPat.columns.join(' + ')} จำนวน ${fmtInt(topPat.row_count)} แถว (${fmtFloat(topPat.pct_of_rows, 2)}%)` : 'พบรูปแบบการขาดหายร่วมกัน 53 แบบ',
-      'ค่าว่างกว่า 90.84% เกิดเฉพาะฟิลด์ทางเลือก (Tags และ Company public response) จึงไม่กระทบคอลัมน์หลักและ SLA',
-      'คงแถวข้อมูลครบ 19.99M โดยไม่ลบแถวหรือเติม 0 เพื่อป้องกันการเสียข้อมูลกว่า 98%'
+      topPat ? `แบบที่พบบ่อยที่สุดคือขาด ${topPat.columns.join(' + ')} จำนวน ${fmtInt(topPat.row_count)} แถว (${fmtFloat(topPat.pct_of_rows, 2)}%)` : 'พบรูปแบบการขาดหายร่วมกัน 53 แบบ',
+      'ข้อมูลที่ว่างกว่า 90.84% เป็นเพียงช่องทางเลือก (Tags และคำชี้แจงสาธารณะ) จึงไม่กระทบความครบถ้วนของข้อมูลหลักแต่อย่างใด',
+      'คงแถวข้อมูลครบ 19.99 ล้านเรื่องไว้ 100% โดยไม่ลบแถวและไม่เติม 0 ทดแทน เพื่อป้องกันการบิดเบือนข้อมูลกว่า 98%'
     );
   }
 
@@ -1459,9 +1520,9 @@ function renderEda(snap) {
 
     setWsn(
       'wsnNegDays',
-      `ตรวจพบ ${fmtInt(snap.negCnt)} แถวที่ Date sent มาก่อน Date received (ทั้งหมด = -1 วัน)`,
-      'อาจเกิดจากความต่างเขตเวลาหรือการคีย์ระบบรับเรื่องต้นทาง หากลบหรือแปลงเป็น 0 โดยไม่มีหลักฐานจะเสียความซื่อสัตย์ของข้อมูล',
-      'เก็บแถวไว้ครบถ้วน 100% ตามหลัก Lossless และแยกติดธงตรวจสอบ (Flag Filter) ก่อนส่งรายงาน SLA'
+      `พบ ${fmtInt(snap.negCnt)} แถวที่ "วันส่งต่อ" เกิดก่อน "วันรับเรื่อง" (ทุกกรณีต่างกันเพียง -1 วัน)`,
+      'มักเกิดจากความต่างของเขตเวลา (Time zone) หรือการบันทึกเวลาจากระบบต้นทาง หากลบหรือแอบแก้เป็น 0 จะทำให้ข้อมูลผิดเพี้ยนจากต้นฉบับ',
+      'เก็บรักษาแถวไว้ครบ 100% ตามหลักไม่ตัดข้อมูลทิ้ง (Lossless) และติดธงแจ้งเตือนไว้ให้ผู้วิเคราะห์แยกกรองดูได้'
     );
   }
 }
@@ -1756,7 +1817,7 @@ function renderDictTable() {
         <td>${escHtml(c.unit_domain)}</td>
         <td class="num mono">${fmtInt(c.non_null)}</td>
         <td class="num mono">${fmtInt(c.missing)} (${fmtFloat(pct, 2)}%)</td>
-        <td>${statusBadge}<div style="margin-top:4px; font-size:0.78rem; color:var(--text-muted);">${samples}</div></td>
+        <td>${statusBadge}<div style="margin-top:6px; font-size:0.88rem; color:var(--text-secondary);">${samples}</div></td>
       </tr>
     `;
   }).join('');
@@ -1814,19 +1875,19 @@ function parseCsv(text) {
 }
 
 const TAB_LABELS = {
-  overview: '1. ภาพรวมและข้อค้นพบ',
-  eda: '2. สถิติเชิงสำรวจและการกระจาย (EDA)',
-  explorer: '3. เจาะลึกข้อมูลและส่งออก',
-  quality: '4. คุณภาพข้อมูลและพจนานุกรม 15 คอลัมน์',
-  guide: '5. อินโฟกราฟิกคู่มือและวัดความเร็ว',
+  overview: '1. ภาพรวมเข้าใจง่าย',
+  eda: '2. เจาะสถิติและการกระจาย (EDA)',
+  explorer: '3. ค้นหารายตัวและโหลด CSV',
+  quality: '4. ความถูกต้องและคำอธิบาย 15 คอลัมน์',
+  guide: '5. คู่มือภาพและทดสอบระบบ',
 };
 
 const TAB_SHORT = {
   overview: 'ภาพรวม',
   eda: 'สถิติ EDA',
-  explorer: 'เจาะลึกข้อมูล',
-  quality: 'คุณภาพข้อมูล',
-  guide: 'คู่มืออินโฟกราฟิก',
+  explorer: 'ค้นหารายตัว',
+  quality: 'ความถูกต้องข้อมูล',
+  guide: 'คู่มือภาพ & ความเร็ว',
 };
 
 function switchTab(tabName, fromHistory = false) {

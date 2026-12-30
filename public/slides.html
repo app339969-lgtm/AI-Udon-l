@@ -152,14 +152,14 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
       background: #eff6ff;
       color: #1d4ed8;
       border: 1px solid #bfdbfe;
-      font-size: 0.77rem;
+      font-size: 0.88rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.015em;
     }
 
     .slide.appendix .slide-kicker {
@@ -170,7 +170,7 @@
 
     .slide-title {
       margin: 0 0 8px;
-      font-size: 1.66rem;
+      font-size: 1.78rem;
       font-weight: 800;
       color: var(--text-primary);
       line-height: 1.24;
@@ -179,7 +179,7 @@
 
     .slide-lead {
       margin: 0 0 12px;
-      font-size: 1.02rem;
+      font-size: 1.12rem;
       color: var(--text-secondary);
     }
 
@@ -237,8 +237,9 @@
       margin: 0;
       padding-left: 0;
       list-style: none;
-      font-size: 1rem;
-      color: var(--text-secondary);
+      font-size: 1.09rem;
+      color: #1e293b;
+      line-height: 1.56;
       display: flex;
       flex-direction: column;
       gap: 11px;
@@ -279,8 +280,8 @@
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
-      font-size: 0.77rem;
-      color: var(--text-muted);
+      font-size: 0.87rem;
+      color: var(--text-secondary);
       gap: 12px;
     }
 
@@ -297,9 +298,10 @@
       border: 1px solid #bfdbfe;
       border-left: 4px solid var(--brand);
       border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 0.88rem;
-      color: var(--text-secondary);
+      padding: 13px 18px;
+      font-size: 0.98rem;
+      line-height: 1.58;
+      color: #1e293b;
       box-shadow: var(--shadow-sm);
     }
 
@@ -416,15 +418,15 @@
         gap: 22px !important;
         align-items: center !important;
       }
-      .slide-title { font-size: 1.56rem !important; margin-bottom: 6px !important; }
-      .slide.hero-slide .slide-title { font-size: 1.88rem !important; }
-      .slide-lead { font-size: 0.98rem !important; margin-bottom: 8px !important; }
-      .slide-kpi .num { font-size: 1.52rem !important; }
+      .slide-title { font-size: 1.68rem !important; margin-bottom: 6px !important; }
+      .slide.hero-slide .slide-title { font-size: 1.98rem !important; }
+      .slide-lead { font-size: 1.06rem !important; margin-bottom: 8px !important; }
+      .slide-kpi .num { font-size: 1.62rem !important; }
       .slide-chart { height: 325px !important; }
-      .slide-bullets { gap: 9px !important; font-size: 0.94rem !important; }
+      .slide-bullets { gap: 9px !important; font-size: 1.02rem !important; line-height: 1.5 !important; }
       .slide-bullets li { padding: 8px 12px 8px 34px !important; }
-      .slide table th, .slide table td { padding: 8px 10px !important; font-size: 0.86rem !important; }
-      .slide-foot { margin-top: 8px !important; padding-top: 8px !important; font-size: 0.74rem !important; }
+      .slide table th, .slide table td { padding: 8px 10px !important; font-size: 0.92rem !important; }
+      .slide-foot { margin-top: 8px !important; padding-top: 8px !important; font-size: 0.82rem !important; }
     }
   </style>
 </head>
@@ -891,11 +893,14 @@
 
   <script>
     const ALIAS = {
-      'Credit reporting or other personal consumer reports': 'Credit Reporting (หลัก)',
-      'Credit reporting, credit repair services, or other personal consumer reports': 'Credit Reporting & Repair',
-      'Money transfer, virtual currency, or money service': 'Money Transfer / Virtual',
-      'Checking or savings account': 'Checking / Savings',
-      'Credit card or prepaid card': 'Credit / Prepaid Card',
+      'Credit reporting or other personal consumer reports': 'รายงานเครดิต (หลัก)',
+      'Credit reporting, credit repair services, or other personal consumer reports': 'รายงานและซ่อมเครดิต',
+      'Debt collection': 'ทวงถามหนี้ (Debt)',
+      'Mortgage': 'สินเชื่อบ้าน (Mortgage)',
+      'Money transfer, virtual currency, or money service': 'โอนเงิน / คริปโต',
+      'Checking or savings account': 'บัญชีออมทรัพย์',
+      'Credit card': 'บัตรเครดิต',
+      'Credit card or prepaid card': 'บัตรเครดิต / เติมเงิน',
     };
     const alias = (s, n = 22) => ALIAS[s] || (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
@@ -1003,12 +1008,12 @@
 
         initChart('slideChartTrend', {
           animationDuration: 200,
-          grid: { left: 60, right: 20, top: 24, bottom: 32 },
+          grid: { left: 66, right: 20, top: 24, bottom: 34 },
           tooltip: { trigger: 'axis' },
-          xAxis: { type: 'category', data: years.map(String), axisLabel: { color: '#475569' } },
+          xAxis: { type: 'category', data: years.map(String), axisLabel: { color: '#0f172a', fontSize: 12 } },
           yAxis: {
             type: 'value',
-            axisLabel: { color: '#475569', formatter: v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v / 1e3).toFixed(0) + 'K' },
+            axisLabel: { color: '#0f172a', fontSize: 12, formatter: v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v / 1e3).toFixed(0) + 'K' },
             splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } }
           },
           series: [{
@@ -1037,7 +1042,7 @@
 
         initChart('slideChartProducts', {
           animationDuration: 200,
-          grid: { left: 168, right: 54, top: 18, bottom: 28 },
+          grid: { left: 178, right: 62, top: 18, bottom: 28 },
           tooltip: {
             trigger: 'axis',
             axisPointer: { type: 'shadow' },
@@ -1050,15 +1055,15 @@
           xAxis: {
             type: 'value',
             min: 0,
-            axisLabel: { color: '#475569', formatter: v => v >= 1e6 ? (v / 1e6).toFixed(0) + 'M' : (v / 1e3).toFixed(0) + 'K' },
+            axisLabel: { color: '#0f172a', fontSize: 12, formatter: v => v >= 1e6 ? (v / 1e6).toFixed(0) + 'M' : (v / 1e3).toFixed(0) + 'K' },
             splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } }
           },
-          yAxis: { type: 'category', data: revP.map(p => p.name), axisLabel: { color: '#0f172a', fontSize: 11 } },
+          yAxis: { type: 'category', data: revP.map(p => p.name), axisLabel: { color: '#0f172a', fontSize: 12.5, fontWeight: 600 } },
           series: [{
             type: 'bar',
             showBackground: true,
             backgroundStyle: { color: '#f1f5f9', borderRadius: [0, 6, 6, 0] },
-            label: { show: true, position: 'right', color: '#475569', fontSize: 10.5, formatter: p => p.value >= 1e6 ? (p.value / 1e6).toFixed(2) + 'M' : (p.value / 1e3).toFixed(0) + 'K' },
+            label: { show: true, position: 'right', color: '#0f172a', fontSize: 12, fontWeight: 700, formatter: p => p.value >= 1e6 ? (p.value / 1e6).toFixed(2) + 'M' : (p.value / 1e3).toFixed(0) + 'K' },
             data: revP.map((p, i) => ({
               value: p.n,
               itemStyle: {
@@ -1073,7 +1078,7 @@
 
         initChart('slideChartStrat', {
           animationDuration: 200,
-          grid: { left: 66, right: 16, top: 24, bottom: 72 },
+          grid: { left: 68, right: 16, top: 26, bottom: 76 },
           tooltip: {
             trigger: 'axis',
             formatter: (params) => {
@@ -1082,11 +1087,11 @@
               return `<strong>${p.rawName}</strong><br/>ทันเวลา (Timely): ${params[0].value}%`;
             }
           },
-          xAxis: { type: 'category', data: prods.map(p => p.name), axisLabel: { rotate: 20, color: '#0f172a', fontSize: 10 } },
-          yAxis: { type: 'value', min: 90, max: 100, axisLabel: { color: '#475569', formatter: '{value}%' }, splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
+          xAxis: { type: 'category', data: prods.map(p => p.name), axisLabel: { rotate: 20, color: '#0f172a', fontSize: 11.5, fontWeight: 500 } },
+          yAxis: { type: 'value', min: 90, max: 100, axisLabel: { color: '#0f172a', fontSize: 12, formatter: '{value}%' }, splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
           series: [{
             type: 'bar',
-            label: { show: true, position: 'top', color: '#0f172a', fontSize: 10.5, formatter: '{c}%' },
+            label: { show: true, position: 'top', color: '#0f172a', fontSize: 12, fontWeight: 700, formatter: '{c}%' },
             data: prods.map(p => {
               const pct = Number((p.yes / p.n * 100).toFixed(2));
               return {
@@ -1101,10 +1106,10 @@
         d.core_cube.forEach(r => { for (let b = 0; b < 14; b++) bins[b] += r[13 + b]; });
         initChart('slideChartHist', {
           animationDuration: 200,
-          grid: { left: 58, right: 18, top: 38, bottom: 54 },
+          grid: { left: 62, right: 18, top: 38, bottom: 58 },
           tooltip: { trigger: 'axis' },
-          xAxis: { type: 'category', data: d.dictionaries.hist_bins, axisLabel: { rotate: 26, color: '#0f172a', fontSize: 10 } },
-          yAxis: { type: 'value', name: 'log10', axisLabel: { color: '#475569', formatter: v => '10^' + v }, splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
+          xAxis: { type: 'category', data: d.dictionaries.hist_bins, axisLabel: { rotate: 26, color: '#0f172a', fontSize: 11.5 } },
+          yAxis: { type: 'value', name: 'log10', axisLabel: { color: '#0f172a', fontSize: 12, formatter: v => '10^' + v }, splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
           series: [{
             type: 'bar',
             data: bins.map((v, i) => ({
@@ -1116,13 +1121,13 @@
 
         initChart('slideChartPerf', {
           animationDuration: 200,
-          grid: { left: 145, right: 72, top: 24, bottom: 32 },
+          grid: { left: 155, right: 78, top: 24, bottom: 34 },
           tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-          xAxis: { type: 'value', name: 'ms', axisLabel: { color: '#475569' }, splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
-          yAxis: { type: 'category', data: ['เกณฑ์ B (กำหนด)', 'วัดจริง B (กรอง)', 'เกณฑ์ A (กำหนด)', 'วัดจริง A (โหลด)'], axisLabel: { color: '#0f172a', fontSize: 11 } },
+          xAxis: { type: 'value', name: 'ms', axisLabel: { color: '#0f172a', fontSize: 12 }, splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
+          yAxis: { type: 'category', data: ['เกณฑ์ B (กำหนด)', 'วัดจริง B (กรอง)', 'เกณฑ์ A (กำหนด)', 'วัดจริง A (โหลด)'], axisLabel: { color: '#0f172a', fontSize: 12.5, fontWeight: 600 } },
           series: [{
             type: 'bar',
-            label: { show: true, position: 'right', formatter: '{c} ms', color: '#0f172a', fontWeight: 700 },
+            label: { show: true, position: 'right', formatter: '{c} ms', color: '#0f172a', fontSize: 12, fontWeight: 700 },
             data: [
               { value: 1000, itemStyle: { color: '#cbd5e1', borderRadius: [0, 6, 6, 0] } },
               { value: 54.6, itemStyle: { color: '#059669', borderRadius: [0, 6, 6, 0] } },

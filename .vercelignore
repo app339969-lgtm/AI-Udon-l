@@ -1,0 +1,8 @@
+P04.csv
+/data_cleaned/
+/scripts/
+/reports/
+/run_local.ps1
+/run_local.bat
+*.md
+/.git/

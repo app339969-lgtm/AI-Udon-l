@@ -22,7 +22,8 @@ C:\Ai-udon l\
 ├── scripts\
 │   ├── clean_and_verify_p04.py          # คลีนแบบ Streaming + ตรวจซ้ำอิสระ 2 รอบ
 │   ├── build_p04_cubes.py               # สร้าง Cubes จาก 19.99M แถว + Assert 0 Drift
-│   └── verify_dashboard_e2e.py          # ทดสอบ Chrome E2E + วัดความเร็ว 3 รอบ (A/B)
+│   ├── verify_dashboard_e2e.py          # ทดสอบ Chrome E2E + วัดความเร็ว 3 รอบ (A/B)
+│   └── requirements.txt                 # ใช้ Python Standard Library (>= 3.10) เท่านั้น
 ├── reports\
 │   ├── p04_cleaning_audit.json          # ผลตรวจคลีนและ Reconciliation (JSON)
 │   ├── p04_e2e_benchmark.json           # ผลทดสอบความเร็ว Chrome จริง 3 รอบ (JSON)
@@ -34,7 +35,6 @@ C:\Ai-udon l\
 │   └── P04_PRESENTATION_AND_QA.md       # แผนสไลด์ บทพูด และโพย Q&A (3.5.7–3.5.8)
 ├── vercel.json                          # ตั้งค่า Deploy Static Directory = public
 ├── run_local.bat / run_local.ps1        # ระบบสำรองออฟไลน์ (http://127.0.0.1:8080)
-├── requirements.txt                     # ใช้ Python Standard Library (>= 3.10) เท่านั้น
 └── .gitignore                           # กันไฟล์ >100 MB (P04.csv & data_cleaned/P04.csv)
 ```
 

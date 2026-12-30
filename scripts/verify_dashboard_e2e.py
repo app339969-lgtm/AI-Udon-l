@@ -347,20 +347,70 @@ def run_e2e() -> dict:
                     wait_until(cdp, "document.getElementById('kpiTotalComplaints').textContent === '19,988,450'")
                     filter_trials_ms.append(round((time.perf_counter() - ft0) * 1000, 1))
 
-                    # Check EDA tab & all 7 EDA charts + WSN strips
-                    cdp.eval_js("document.querySelector('[data-tab=\"eda\"]').click()")
+                    # Verify Aurora Sidebar collapse/expand + Filter Tag Chips removal
+                    assert cdp.eval_js("Boolean(document.getElementById('appSidebar'))") is True, "Missing collapsible #appSidebar"
+                    cdp.eval_js("document.getElementById('sidebarToggleBtn').click()")
+                    assert cdp.eval_js("document.body.classList.contains('sidebar-collapsed')") is True, "Sidebar did not collapse"
+                    cdp.eval_js("document.getElementById('sidebarToggleBtn').click()")
+                    assert cdp.eval_js("document.body.classList.contains('sidebar-collapsed')") is False, "Sidebar did not restore"
+
+                    cdp.eval_js("document.querySelector('[data-preset=\"credit\"]').click()")
+                    wait_until(cdp, "document.querySelectorAll('#activeFilterTags .filter-tag').length > 0")
+                    cdp.eval_js("document.querySelector('#activeFilterTags .filter-tag-remove').click()")
+                    wait_until(cdp, "document.getElementById('kpiTotalComplaints').textContent === '19,988,450'")
+
+                    # Test Command Palette + Chart Focus Lightbox + Global WSN Toggle on Overview
+                    cdp.eval_js("document.getElementById('toggleAllWsnBtn').click()")
+                    assert cdp.eval_js("document.querySelector('.wsn-wrap').classList.contains('is-open')") is True, "Global WSN toggle did not expand drawers"
+                    cdp.eval_js("document.getElementById('toggleAllWsnBtn').click()")
+                    assert cdp.eval_js("document.querySelector('.wsn-wrap').classList.contains('is-open')") is False, "Global WSN toggle did not collapse drawers"
+
+                    cdp.eval_js("document.querySelector('[data-focus-chart=\"chartProducts\"]').click()")
+                    wait_until(cdp, "document.getElementById('chartFocusModal').hidden === false")
                     time.sleep(0.15)
+                    focus_canvas = cdp.eval_js("(() => { const c = document.querySelector('#chartFocusCanvas canvas'); return c ? [c.width, c.height] : null; })()")
+                    assert focus_canvas and focus_canvas[0] > 0 and focus_canvas[1] > 0, f"Focus lightbox chart failed to render: {focus_canvas}"
+                    cdp.eval_js("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))")
+                    wait_until(cdp, "document.getElementById('chartFocusModal').hidden === true")
+
+                    cdp.eval_js("document.getElementById('openCmdPaletteBtn').click()")
+                    wait_until(cdp, "document.getElementById('commandPaletteModal').hidden === false")
+                    cdp.eval_js("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))")
+                    wait_until(cdp, "document.getElementById('commandPaletteModal').hidden === true")
+
+                    # Check EDA tab across 3 Segmented Sub-Groups (dist, corr, anom) & all 7 EDA charts + WSN strips
+                    cdp.eval_js("document.querySelector('[data-tab=\"eda\"]').click()")
+                    time.sleep(0.18)
                     assert cdp.eval_js("document.getElementById('tabBreadcrumbBar').hidden") is False
                     eda_wsn_ok = cdp.eval_js(
                         "['wsnStats','wsnHistPdays','wsnBoxplots','wsnHistYear','wsnStratified','wsnHeatmap','wsnScatter','wsnMissing','wsnNegDays']"
                         ".every(id => document.getElementById(id) && document.getElementById(id).textContent.includes('WHAT'))"
                     )
                     assert eda_wsn_ok, "Missing What->So What->Now What strip on EDA tab"
-                    eda_canvases = cdp.eval_js(
-                        "['chartHistPdays','chartBoxplotBoth','chartHistYear','chartStratified','chartHeatmap','chartScatter','chartMissingPatterns']"
+
+                    eda_dist = cdp.eval_js(
+                        "['chartHistPdays','chartBoxplotBoth','chartHistYear']"
                         ".map(id => { const c = document.querySelector('#'+id+' canvas'); return c ? [c.width, c.height] : null; })"
                     )
-                    assert all(c and c[0] > 0 and c[1] > 0 for c in eda_canvases), f"Broken EDA canvas: {eda_canvases}"
+                    assert all(c and c[0] > 0 and c[1] > 0 for c in eda_dist), f"Broken EDA dist canvas: {eda_dist}"
+
+                    cdp.eval_js("document.querySelector('[data-eda-group=\"corr\"]').click()")
+                    time.sleep(0.18)
+                    eda_corr = cdp.eval_js(
+                        "['chartStratified','chartHeatmap']"
+                        ".map(id => { const c = document.querySelector('#'+id+' canvas'); return c ? [c.width, c.height] : null; })"
+                    )
+                    assert all(c and c[0] > 0 and c[1] > 0 for c in eda_corr), f"Broken EDA corr canvas: {eda_corr}"
+
+                    cdp.eval_js("document.querySelector('[data-eda-group=\"anom\"]').click()")
+                    time.sleep(0.18)
+                    eda_anom = cdp.eval_js(
+                        "['chartScatter','chartMissingPatterns']"
+                        ".map(id => { const c = document.querySelector('#'+id+' canvas'); return c ? [c.width, c.height] : null; })"
+                    )
+                    assert all(c and c[0] > 0 and c[1] > 0 for c in eda_anom), f"Broken EDA anom canvas: {eda_anom}"
+
+                    cdp.eval_js("document.querySelector('[data-eda-group=\"dist\"]').click()")
 
                     # Check Explorer tab + Unified Breadcrumb history back + Sample CSV + Empty State + Reset
                     cdp.eval_js("document.querySelector('[data-tab=\"explorer\"]').click()")

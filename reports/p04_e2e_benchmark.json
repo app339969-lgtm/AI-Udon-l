@@ -12,38 +12,38 @@
   "slide_canvases_ok": true,
   "dictionary_columns": 15,
   "criterion_A_load_ms": [
-    909.1,
-    842.2,
-    595.3
+    687.4,
+    603.9,
+    527.0
   ],
-  "criterion_A_median_ms": 842.2,
+  "criterion_A_median_ms": 603.9,
   "criterion_A_pass": true,
   "criterion_B_filter_ms": [
-    83.7,
-    70.4,
-    110.9
+    202.0,
+    205.9,
+    198.4
   ],
-  "criterion_B_median_ms": 83.7,
+  "criterion_B_median_ms": 202.0,
   "criterion_B_pass": true,
   "in_app_benchmark": {
     "aTimes": [
-      414,
-      34,
-      29
+      146,
+      37,
+      25
     ],
-    "aMed": 34,
+    "aMed": 37,
     "b1Times": [
-      28,
-      34,
-      25
-    ],
-    "b1Med": 28,
-    "b2Times": [
+      26,
       29,
-      31,
-      25
+      26
     ],
-    "b2Med": 29
+    "b1Med": 26,
+    "b2Times": [
+      28,
+      27,
+      36
+    ],
+    "b2Med": 28
   },
   "horizontal_overflow_1366": false,
   "horizontal_overflow_1920": false

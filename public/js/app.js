@@ -56,6 +56,13 @@ const state = {
   },
   role: 'judge',
   authenticated: false,
+  edaGroup: 'dist',
+  allWsnOpen: false,
+  wsnRegistry: {},
+  focusChartInstance: null,
+  skipCountAnim: false,
+  activeAnimHandles: {},
+  cmdSelectedIndex: 0,
   perf: {
     initMs: null,
     lastFilterMs: null,
@@ -489,17 +496,43 @@ function resizeVisibleCharts() {
 function setWsn(containerId, what, soWhat, nowWhat) {
   const el = document.getElementById(containerId);
   if (!el) return;
+  state.wsnRegistry[containerId] = { what, soWhat, nowWhat };
+  const wasOpen = el.classList.contains('is-open');
+  el.classList.toggle('is-open', wasOpen);
   el.innerHTML = `
-    <div class="wsn-item wsn-what"><span class="wsn-pill">WHAT · พบอะไรในข้อมูล</span><div>${escHtml(what)}</div></div>
-    <div class="wsn-item wsn-sowhat"><span class="wsn-pill">SO WHAT · เรื่องนี้บอกอะไร</span><div>${escHtml(soWhat)}</div></div>
-    <div class="wsn-item wsn-nowwhat"><span class="wsn-pill">NOW WHAT · ควรทำอะไรต่อ</span><div>${escHtml(nowWhat)}</div></div>
+    <div class="wsn-ribbon">
+      <div class="wsn-ribbon-main">
+        <span class="wsn-kicker">สรุปสำคัญ</span>
+        <span class="wsn-takeaway-text">${escHtml(what)}</span>
+      </div>
+      <button type="button" class="wsn-toggle-btn" aria-expanded="${String(wasOpen || state.allWsnOpen)}">
+        ${wasOpen || state.allWsnOpen ? 'ซ่อนวิเคราะห์ ▴' : 'อ่านวิเคราะห์ 3 ขั้น ▾'}
+      </button>
+    </div>
+    <div class="wsn-drawer">
+      <div class="wsn-drawer-inner">
+        <div class="wsn-box">
+          <div class="wsn-item wsn-what"><span class="wsn-pill">WHAT · พบอะไรในข้อมูล</span><div>${escHtml(what)}</div></div>
+          <div class="wsn-item wsn-sowhat"><span class="wsn-pill">SO WHAT · เรื่องนี้บอกอะไร</span><div>${escHtml(soWhat)}</div></div>
+          <div class="wsn-item wsn-nowwhat"><span class="wsn-pill">NOW WHAT · ควรทำอะไรต่อ</span><div>${escHtml(nowWhat)}</div></div>
+        </div>
+      </div>
+    </div>
   `;
+  const btn = el.querySelector('.wsn-toggle-btn');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const open = el.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'ซ่อนวิเคราะห์ ▴' : 'อ่านวิเคราะห์ 3 ขั้น ▾';
+    });
+  }
 }
 
 function renderKpiSparkline(values, stroke = '#2563eb') {
   const vals = values && values.length ? values : [0];
-  const w = 78;
-  const h = 28;
+  const w = 82;
+  const h = 30;
   const pad = 3;
   const min = Math.min(...vals);
   const max = Math.max(...vals);
@@ -513,7 +546,7 @@ function renderKpiSparkline(values, stroke = '#2563eb') {
   return `
     <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
       <polygon points="${areaPts}" fill="rgba(37, 99, 235, 0.14)" />
-      <polyline points="${pts.join(' ')}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline class="spark-line-anim" points="${pts.join(' ')}" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   `;
 }
@@ -524,13 +557,42 @@ function renderDonutRing(pct, color = '#059669') {
   const circ = 2 * Math.PI * r;
   const offset = circ * (1 - clamped / 100);
   return `
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+    <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true">
       <circle cx="17" cy="17" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="4" />
       <circle cx="17" cy="17" r="${r}" fill="none" stroke="${color}" stroke-width="4"
         stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"
-        stroke-linecap="round" transform="rotate(-90 17 17)" />
+        stroke-linecap="round" transform="rotate(-90 17 17)" style="transition: stroke-dashoffset 0.45s ease-out;" />
     </svg>
   `;
+}
+
+function animateNumericValue(elId, targetVal, formatter, durationMs = 170) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (state.activeAnimHandles[elId]) {
+    cancelAnimationFrame(state.activeAnimHandles[elId]);
+    delete state.activeAnimHandles[elId];
+  }
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prevRaw = Number(el.dataset.numVal);
+  el.dataset.numVal = String(targetVal);
+  if (state.skipCountAnim || reduced || Number.isNaN(prevRaw) || prevRaw === targetVal) {
+    el.textContent = formatter(targetVal);
+    return;
+  }
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / durationMs);
+    const eased = 1 - (1 - p) ** 3;
+    const cur = prevRaw + (targetVal - prevRaw) * eased;
+    el.textContent = formatter(p < 1 ? cur : targetVal);
+    if (p < 1) {
+      state.activeAnimHandles[elId] = requestAnimationFrame(step);
+    } else {
+      delete state.activeAnimHandles[elId];
+    }
+  };
+  state.activeAnimHandles[elId] = requestAnimationFrame(step);
 }
 
 function updateFilterUI() {
@@ -560,6 +622,60 @@ function updateFilterUI() {
   document.querySelectorAll('[data-preset]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.preset === activePreset);
   });
+  renderActiveFilterTags();
+}
+
+function renderActiveFilterTags() {
+  const bar = document.getElementById('activeFilterTags');
+  if (!bar || !state.data) return;
+  const years = state.data.dictionaries.years;
+  const f = state.filters;
+  const tags = [];
+  if (f.yearFrom !== years[0] || f.yearTo !== years[years.length - 1]) {
+    tags.push({ key: 'year', label: `ช่วงปี: ${f.yearFrom}–${f.yearTo}` });
+  }
+  if (f.productIdx !== 'ALL') {
+    const pName = state.data.dictionaries.products[f.productIdx];
+    tags.push({ key: 'product', label: `สินค้า: ${formatAxisAlias(pName, 24)}` });
+  }
+  if (f.viaIdx !== 'ALL') {
+    tags.push({ key: 'via', label: `ช่องทาง: ${state.data.dictionaries.submitted_via[f.viaIdx]}` });
+  }
+  if (f.timelyIdx !== 'ALL') {
+    tags.push({ key: 'timely', label: `ตอบทันเวลา: ${f.timelyIdx === 0 ? 'Yes' : 'No (ล่าช้า)'}` });
+  }
+  if (tags.length === 0) {
+    bar.hidden = true;
+    bar.innerHTML = '';
+    return;
+  }
+  bar.hidden = false;
+  bar.innerHTML = `<span style="font-weight:700; color:var(--text-secondary);">ตัวกรองที่ใช้อยู่:</span>` +
+    tags.map((t) => `
+      <span class="filter-tag">${escHtml(t.label)}
+        <button type="button" class="filter-tag-remove" data-remove-filter="${t.key}" aria-label="นำตัวกรอง ${escHtml(t.label)} ออก">×</button>
+      </span>
+    `).join('') +
+    `<button type="button" class="btn-ghost" id="clearAllTagsBtn" style="font-size:0.82rem; padding:2px 6px;">ล้างทั้งหมด</button>`;
+
+  bar.querySelectorAll('[data-remove-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.removeFilter;
+      if (k === 'year') {
+        state.filters.yearFrom = years[0];
+        state.filters.yearTo = years[years.length - 1];
+      } else if (k === 'product') {
+        state.filters.productIdx = 'ALL';
+      } else if (k === 'via') {
+        state.filters.viaIdx = 'ALL';
+      } else if (k === 'timely') {
+        state.filters.timelyIdx = 'ALL';
+      }
+      updateFilterUI();
+      renderAll(true);
+    });
+  });
+  document.getElementById('clearAllTagsBtn')?.addEventListener('click', resetAllFilters);
 }
 
 function renderAll(isFilterAction = false) {
@@ -613,15 +729,30 @@ function renderAll(isFilterAction = false) {
 function updatePerfStrip() {
   const aTxt = state.perf.initMs !== null ? `${state.perf.initMs} ms` : '— ms';
   const bTxt = state.perf.lastFilterMs !== null ? `${state.perf.lastFilterMs} ms` : '< 20 ms';
-  document.getElementById('perfMetricsStrip').textContent =
-    `A (โหลดแรก): ${aTxt} (เกณฑ์ ≤3,000 ms) · B (กรอง): ${bTxt} (เกณฑ์ ≤1,000 ms)`;
+  document.getElementById('perfMetricsStrip').textContent = `A: ${aTxt} · B: ${bTxt}`;
 }
 
 function renderOverview(snap) {
   const baseRows = state.data.metadata.rows_total;
   const share = (snap.totalN / baseRows) * 100;
-  document.getElementById('kpiTotalComplaints').textContent = fmtInt(snap.totalN);
+  const isFull = isDefaultFilter();
+  if (state.skipCountAnim) {
+    document.getElementById('kpiTotalComplaints').textContent = fmtInt(snap.totalN);
+    document.getElementById('kpiTimelyPct').textContent = snap.totalN ? `${fmtFloat(snap.timelyPct, 2)}%` : '—';
+  } else {
+    animateNumericValue('kpiTotalComplaints', snap.totalN, (v) => fmtInt(v), 160);
+    if (snap.totalN) {
+      animateNumericValue('kpiTimelyPct', snap.timelyPct, (v) => `${fmtFloat(v, 2)}%`, 160);
+    } else {
+      document.getElementById('kpiTimelyPct').textContent = '—';
+    }
+  }
   document.getElementById('kpiTotalShare').textContent = `${fmtFloat(share, 2)}% ของข้อมูลทั้งหมด (${fmtInt(baseRows)} เรื่อง)`;
+  const deltaShareEl = document.getElementById('kpiDeltaShare');
+  if (deltaShareEl) {
+    deltaShareEl.className = `kpi-delta ${isFull ? '' : 'good'}`;
+    deltaShareEl.textContent = isFull ? 'ฐานข้อมูลเต็ม 100.00%' : `สัดส่วน ${fmtFloat(share, 2)}% ของทั้งหมด`;
+  }
   const shareBar = document.getElementById('kpiShareBar');
   if (shareBar) shareBar.style.width = `${Math.max(2, Math.min(100, share))}%`;
   const trendSpark = document.getElementById('kpiTrendSpark');
@@ -631,7 +762,21 @@ function renderOverview(snap) {
     trendSpark.innerHTML = renderKpiSparkline(sparkVals, '#2563eb');
   }
 
-  document.getElementById('kpiTimelyPct').textContent = snap.totalN ? `${fmtFloat(snap.timelyPct, 2)}%` : '—';
+  const baseTimely = 99.414;
+  const diffTimely = snap.timelyPct - baseTimely;
+  const deltaTimelyEl = document.getElementById('kpiDeltaTimely');
+  if (deltaTimelyEl) {
+    if (!snap.totalN) {
+      deltaTimelyEl.className = 'kpi-delta warn';
+      deltaTimelyEl.textContent = 'ไม่มีข้อมูลในช่วงที่เลือก';
+    } else if (isFull || Math.abs(diffTimely) < 0.01) {
+      deltaTimelyEl.className = 'kpi-delta good';
+      deltaTimelyEl.textContent = 'เท่ากับค่าเฉลี่ยรวม (99.41%)';
+    } else {
+      deltaTimelyEl.className = `kpi-delta ${diffTimely >= 0 ? 'good' : 'warn'}`;
+      deltaTimelyEl.textContent = `${diffTimely >= 0 ? '+' : ''}${fmtFloat(diffTimely, 2)}% เทียบฐานรวม 99.41%`;
+    }
+  }
   document.getElementById('kpiTimelyDetail').textContent =
     `ตอบทัน: ${fmtInt(snap.yesN)} | ตอบช้า: ${fmtInt(snap.noN)} เรื่อง`;
   const timelyBar = document.getElementById('kpiTimelyBar');
@@ -642,6 +787,18 @@ function renderOverview(snap) {
   if (qualRing) qualRing.innerHTML = renderDonutRing(90.23, '#059669');
 
   const ps = snap.pdaysStats;
+  const baseMeanPd = 0.5765;
+  const diffPd = ps.mean - baseMeanPd;
+  const deltaProcEl = document.getElementById('kpiDeltaProc');
+  if (deltaProcEl) {
+    if (!snap.totalN || isFull || Math.abs(diffPd) < 0.01) {
+      deltaProcEl.className = 'kpi-delta';
+      deltaProcEl.textContent = '94.22% ส่งต่อวันเดียวกัน';
+    } else {
+      deltaProcEl.className = `kpi-delta ${diffPd <= 0 ? 'good' : 'warn'}`;
+      deltaProcEl.textContent = `${diffPd <= 0 ? 'เร็วกว่า' : 'ช้ากว่า'}ค่าเฉลี่ย ${fmtFloat(Math.abs(diffPd), 2)} วัน`;
+    }
+  }
   document.getElementById('kpiProcDays').textContent = snap.totalN
     ? `${fmtFloat(ps.mean, 2)} / ${fmtInt(ps.median)} วัน`
     : '—';
@@ -1877,10 +2034,10 @@ function parseCsv(text) {
 
 const TAB_LABELS = {
   overview: '1. ภาพรวมเข้าใจง่าย',
-  eda: '2. เจาะสถิติและการกระจาย (EDA)',
-  explorer: '3. ค้นหารายตัวและโหลด CSV',
-  quality: '4. ความถูกต้องและคำอธิบาย 15 คอลัมน์',
-  guide: '5. ทดสอบความเร็วและสถานะระบบ',
+  eda: '2. สถิติ & การกระจาย (EDA)',
+  explorer: '3. ค้นหารายตัว & CSV',
+  quality: '4. คุณภาพ & 15 คอลัมน์',
+  guide: '5. ความเร็ว & สถานะระบบ',
 };
 
 const TAB_SHORT = {
@@ -1897,6 +2054,7 @@ function switchTab(tabName, fromHistory = false) {
     if (state.tabHistory.length > 20) state.tabHistory.shift();
   }
   state.activeTab = tabName;
+  document.body.classList.remove('sidebar-mobile-open');
   document.querySelectorAll('.nav-tab').forEach((b) => {
     const active = b.dataset.tab === tabName;
     b.classList.toggle('active', active);
@@ -1907,26 +2065,48 @@ function switchTab(tabName, fromHistory = false) {
   });
   // Unified Breadcrumb + History Back Bar (Criterion 3.5.4.1.3)
   const bcBar = document.getElementById('tabBreadcrumbBar');
+  const ovCrumb = document.getElementById('workspaceOverviewCrumb');
   const bcTrail = document.getElementById('tabBreadcrumbTrail');
   const bcSubSep = document.getElementById('tabBreadcrumbSubSep');
   const bcSubView = document.getElementById('breadcrumbSubView');
   const backBtn = document.getElementById('navBackBtn');
   if (bcBar && bcTrail) {
     bcBar.hidden = tabName === 'overview';
+    if (ovCrumb) ovCrumb.hidden = tabName !== 'overview';
     bcTrail.textContent = TAB_LABELS[tabName] || tabName;
     if (bcSubSep) bcSubSep.hidden = tabName !== 'explorer';
     if (bcSubView) bcSubView.hidden = tabName !== 'explorer';
     if (backBtn) {
       const prevTab = state.tabHistory[state.tabHistory.length - 1] || 'overview';
-      backBtn.textContent = `← ย้อนกลับ (${TAB_SHORT[prevTab] || 'หน้าหลัก'})`;
+      backBtn.textContent = `← กลับ (${TAB_SHORT[prevTab] || 'ภาพรวม'})`;
     }
   }
-  // Keep global filter bar shown on analytical tabs (overview, eda, explorer)
-  document.getElementById('globalFilterBar').hidden = tabName === 'quality' || tabName === 'guide';
-  resizeVisibleCharts();
+  // Keep filter panel enabled on analytical tabs (overview, eda, explorer)
+  const hideFilters = tabName === 'quality' || tabName === 'guide';
+  document.getElementById('globalFilterBar').hidden = hideFilters;
+  const filterHdr = document.getElementById('sidebarFilterHeader');
+  if (filterHdr) filterHdr.hidden = hideFilters;
+  requestAnimationFrame(resizeVisibleCharts);
   if (tabName === 'explorer' && state.explorerView === 'samples' && state.samples === null) {
     loadSampleCsv().then(() => renderExplorer(state.lastComputed));
   }
+}
+
+function switchEdaGroup(group) {
+  state.edaGroup = group;
+  document.querySelectorAll('[data-eda-group]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.edaGroup === group);
+  });
+  const distEl = document.getElementById('edaGroupDist');
+  const corrEl = document.getElementById('edaGroupCorr');
+  const anomEl = document.getElementById('edaGroupAnom');
+  if (distEl) distEl.hidden = group !== 'all' && group !== 'dist';
+  if (corrEl) corrEl.hidden = group !== 'all' && group !== 'corr';
+  if (anomEl) anomEl.hidden = group !== 'all' && group !== 'anom';
+  requestAnimationFrame(() => {
+    resizeVisibleCharts();
+    setTimeout(resizeVisibleCharts, 40);
+  });
 }
 
 function resetAllFilters() {
@@ -1945,73 +2125,78 @@ window.__resetAllFilters = resetAllFilters;
 function run3TrialBenchmark() {
   const prevFilters = { ...state.filters };
   const prevTab = state.activeTab;
+  state.skipCountAnim = true;
 
-  // Trial A: recorded initial render latency + 2 fresh re-renders of full overview
-  const aTimes = [state.perf.initMs || 250];
-  for (let i = 0; i < 2; i++) {
-    const t0 = performance.now();
+  try {
+    // Trial A: recorded initial render latency + 2 fresh re-renders of full overview
+    const aTimes = [state.perf.initMs || 250];
+    for (let i = 0; i < 2; i++) {
+      const t0 = performance.now();
+      renderAll(false);
+      aTimes.push(Math.max(1, Math.round(performance.now() - t0)));
+    }
+
+    // Trial B1: filter by Product + Year range
+    const b1Times = [];
+    for (let i = 0; i < 3; i++) {
+      const t0 = performance.now();
+      state.filters.productIdx = i % 3;
+      state.filters.yearFrom = 2023;
+      state.filters.yearTo = 2026;
+      renderAll(false);
+      b1Times.push(Math.max(1, Math.round(performance.now() - t0)));
+    }
+
+    // Trial B2: switch dimension + drilldown + reset
+    const b2Times = [];
+    for (let i = 0; i < 3; i++) {
+      const t0 = performance.now();
+      state.filters.timelyIdx = i % 2;
+      state.explorerView = i % 2 === 0 ? 'companies' : 'states';
+      renderAll(false);
+      b2Times.push(Math.max(1, Math.round(performance.now() - t0)));
+    }
+
+    // Restore original state cleanly
+    state.filters = prevFilters;
+    updateFilterUI();
     renderAll(false);
-    aTimes.push(Math.max(1, Math.round(performance.now() - t0)));
+    switchTab(prevTab);
+
+    const aMed = Math.round(median(aTimes));
+    const b1Med = Math.round(median(b1Times));
+    const b2Med = Math.round(median(b2Times));
+    state.perf.lastFilterMs = Math.max(b1Med, b2Med);
+    updatePerfStrip();
+
+    document.getElementById('bmA1').textContent = `${aTimes[0]} ms`;
+    document.getElementById('bmA2').textContent = `${aTimes[1]} ms`;
+    document.getElementById('bmA3').textContent = `${aTimes[2]} ms`;
+    document.getElementById('bmAMed').textContent = `${aMed} ms`;
+    document.getElementById('bmAStatus').innerHTML = aMed <= 3000
+      ? '<span class="badge badge-pass">PASS (≤ 3,000 ms)</span>'
+      : '<span class="badge badge-danger">เกินเกณฑ์</span>';
+
+    document.getElementById('bmB1_1').textContent = `${b1Times[0]} ms`;
+    document.getElementById('bmB1_2').textContent = `${b1Times[1]} ms`;
+    document.getElementById('bmB1_3').textContent = `${b1Times[2]} ms`;
+    document.getElementById('bmB1Med').textContent = `${b1Med} ms`;
+    document.getElementById('bmB1Status').innerHTML = b1Med <= 1000
+      ? '<span class="badge badge-pass">PASS (≤ 1,000 ms)</span>'
+      : '<span class="badge badge-danger">เกินเกณฑ์</span>';
+
+    document.getElementById('bmB2_1').textContent = `${b2Times[0]} ms`;
+    document.getElementById('bmB2_2').textContent = `${b2Times[1]} ms`;
+    document.getElementById('bmB2_3').textContent = `${b2Times[2]} ms`;
+    document.getElementById('bmB2Med').textContent = `${b2Med} ms`;
+    document.getElementById('bmB2Status').innerHTML = b2Med <= 1000
+      ? '<span class="badge badge-pass">PASS (≤ 1,000 ms)</span>'
+      : '<span class="badge badge-danger">เกินเกณฑ์</span>';
+
+    return { aTimes, aMed, b1Times, b1Med, b2Times, b2Med };
+  } finally {
+    state.skipCountAnim = false;
   }
-
-  // Trial B1: filter by Product + Year range
-  const b1Times = [];
-  for (let i = 0; i < 3; i++) {
-    const t0 = performance.now();
-    state.filters.productIdx = i % 3;
-    state.filters.yearFrom = 2023;
-    state.filters.yearTo = 2026;
-    renderAll(false);
-    b1Times.push(Math.max(1, Math.round(performance.now() - t0)));
-  }
-
-  // Trial B2: switch dimension + drilldown + reset
-  const b2Times = [];
-  for (let i = 0; i < 3; i++) {
-    const t0 = performance.now();
-    state.filters.timelyIdx = i % 2;
-    state.explorerView = i % 2 === 0 ? 'companies' : 'states';
-    renderAll(false);
-    b2Times.push(Math.max(1, Math.round(performance.now() - t0)));
-  }
-
-  // Restore original state cleanly
-  state.filters = prevFilters;
-  updateFilterUI();
-  renderAll(false);
-  switchTab(prevTab);
-
-  const aMed = Math.round(median(aTimes));
-  const b1Med = Math.round(median(b1Times));
-  const b2Med = Math.round(median(b2Times));
-  state.perf.lastFilterMs = Math.max(b1Med, b2Med);
-  updatePerfStrip();
-
-  document.getElementById('bmA1').textContent = `${aTimes[0]} ms`;
-  document.getElementById('bmA2').textContent = `${aTimes[1]} ms`;
-  document.getElementById('bmA3').textContent = `${aTimes[2]} ms`;
-  document.getElementById('bmAMed').textContent = `${aMed} ms`;
-  document.getElementById('bmAStatus').innerHTML = aMed <= 3000
-    ? '<span class="badge badge-pass">PASS (≤ 3,000 ms)</span>'
-    : '<span class="badge badge-danger">เกินเกณฑ์</span>';
-
-  document.getElementById('bmB1_1').textContent = `${b1Times[0]} ms`;
-  document.getElementById('bmB1_2').textContent = `${b1Times[1]} ms`;
-  document.getElementById('bmB1_3').textContent = `${b1Times[2]} ms`;
-  document.getElementById('bmB1Med').textContent = `${b1Med} ms`;
-  document.getElementById('bmB1Status').innerHTML = b1Med <= 1000
-    ? '<span class="badge badge-pass">PASS (≤ 1,000 ms)</span>'
-    : '<span class="badge badge-danger">เกินเกณฑ์</span>';
-
-  document.getElementById('bmB2_1').textContent = `${b2Times[0]} ms`;
-  document.getElementById('bmB2_2').textContent = `${b2Times[1]} ms`;
-  document.getElementById('bmB2_3').textContent = `${b2Times[2]} ms`;
-  document.getElementById('bmB2Med').textContent = `${b2Med} ms`;
-  document.getElementById('bmB2Status').innerHTML = b2Med <= 1000
-    ? '<span class="badge badge-pass">PASS (≤ 1,000 ms)</span>'
-    : '<span class="badge badge-danger">เกินเกณฑ์</span>';
-
-  return { aTimes, aMed, b1Times, b1Med, b2Times, b2Med };
 }
 window.__runBenchmark = run3TrialBenchmark;
 
@@ -2117,6 +2302,47 @@ function wireEvents() {
   document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));
   });
+  document.querySelectorAll('[data-jump-eda]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchTab('eda');
+      switchEdaGroup(btn.dataset.jumpEda);
+    });
+  });
+  document.querySelectorAll('[data-eda-group]').forEach((btn) => {
+    btn.addEventListener('click', () => switchEdaGroup(btn.dataset.edaGroup));
+  });
+
+  // Sidebar collapse (desktop) + mobile drawer
+  document.getElementById('sidebarToggleBtn')?.addEventListener('click', () => {
+    if (window.innerWidth <= 1080) {
+      document.body.classList.toggle('sidebar-mobile-open');
+    } else {
+      document.body.classList.toggle('sidebar-collapsed');
+    }
+    setTimeout(resizeVisibleCharts, 260);
+  });
+
+  // Global WSN Expand/Collapse Toggle
+  document.getElementById('toggleAllWsnBtn')?.addEventListener('click', (e) => {
+    state.allWsnOpen = !state.allWsnOpen;
+    document.body.classList.toggle('wsn-expand-all', state.allWsnOpen);
+    e.currentTarget.textContent = state.allWsnOpen ? 'พับทุกสรุป' : 'กางทุกสรุป';
+    document.querySelectorAll('.wsn-wrap').forEach((wrap) => {
+      wrap.classList.toggle('is-open', state.allWsnOpen);
+      const b = wrap.querySelector('.wsn-toggle-btn');
+      if (b) {
+        b.setAttribute('aria-expanded', String(state.allWsnOpen));
+        b.textContent = state.allWsnOpen ? 'ซ่อนวิเคราะห์ ▴' : 'อ่านวิเคราะห์ 3 ขั้น ▾';
+      }
+    });
+  });
+
+  // Fullscreen Chart Focus Lightbox
+  wireChartFocusModal();
+  // Ctrl+K Command Palette
+  wireCommandPalette();
+  // Delegated GPU Spotlight cursor glow on cards
+  initPointerEffects();
 
   document.querySelectorAll('[data-explorer-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2247,7 +2473,166 @@ function wireEvents() {
   window.addEventListener('resize', resizeVisibleCharts);
 }
 
-const LOCK_SELECTORS = ['.topbar', '.status-strip', '#globalFilterBar', '#mainContainer', '.site-footer'];
+const LOCK_SELECTORS = ['#appShell', '#appSidebar', '#mainContainer'];
+
+function initPointerEffects() {
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  let activeCard = null;
+  document.getElementById('mainContainer')?.addEventListener('pointermove', (e) => {
+    const card = e.target.closest('.kpi-card, .card');
+    if (!card) return;
+    activeCard = card;
+    const rect = activeCard.getBoundingClientRect();
+    activeCard.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
+    activeCard.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
+  }, { passive: true });
+}
+
+function openChartFocus(chartId) {
+  const modal = document.getElementById('chartFocusModal');
+  const canvasEl = document.getElementById('chartFocusCanvas');
+  const srcChart = state.charts[chartId];
+  if (!modal || !canvasEl || !srcChart) return;
+  const srcDom = document.getElementById(chartId);
+  const srcCard = srcDom?.closest('.card');
+  document.getElementById('chartFocusTitle').textContent =
+    srcCard?.querySelector('.card-title')?.textContent || 'มุมมองขยายเต็มจอ';
+  document.getElementById('chartFocusSub').textContent =
+    srcCard?.querySelector('.card-sub')?.textContent || '';
+
+  const wsnWrap = srcCard?.querySelector('.wsn-wrap');
+  const wsnData = wsnWrap?.id ? state.wsnRegistry[wsnWrap.id] : null;
+  const focusWsnEl = document.getElementById('chartFocusWsn');
+  if (focusWsnEl) {
+    focusWsnEl.innerHTML = wsnData ? `
+      <div class="wsn-item wsn-what"><span class="wsn-pill">WHAT · พบอะไร</span><div>${escHtml(wsnData.what)}</div></div>
+      <div class="wsn-item wsn-sowhat"><span class="wsn-pill">SO WHAT · บอกอะไร</span><div>${escHtml(wsnData.soWhat)}</div></div>
+      <div class="wsn-item wsn-nowwhat"><span class="wsn-pill">NOW WHAT · ทำอะไรต่อ</span><div>${escHtml(wsnData.nowWhat)}</div></div>
+    ` : '';
+  }
+
+  modal.hidden = false;
+  if (state.focusChartInstance) {
+    state.focusChartInstance.dispose();
+    state.focusChartInstance = null;
+  }
+  state.focusChartInstance = echarts.init(canvasEl);
+  const clonedOpt = srcChart.getOption();
+  state.focusChartInstance.setOption({ ...clonedOpt, animationDuration: 260 }, true);
+  requestAnimationFrame(() => state.focusChartInstance?.resize());
+}
+
+function closeChartFocus() {
+  const modal = document.getElementById('chartFocusModal');
+  if (modal) modal.hidden = true;
+  if (state.focusChartInstance) {
+    state.focusChartInstance.dispose();
+    state.focusChartInstance = null;
+  }
+}
+
+function wireChartFocusModal() {
+  document.querySelectorAll('[data-focus-chart]').forEach((btn) => {
+    btn.addEventListener('click', () => openChartFocus(btn.dataset.focusChart));
+  });
+  document.getElementById('closeChartFocusBtn')?.addEventListener('click', closeChartFocus);
+  document.getElementById('chartFocusModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'chartFocusModal') closeChartFocus();
+  });
+}
+
+function buildCommandList() {
+  return [
+    { cat: 'หน้าหลัก', title: '1. ภาพรวมเข้าใจง่าย (Overview + KPIs)', run: () => switchTab('overview') },
+    { cat: 'สถิติ EDA', title: '2.1 สถิติ & การกระจายตัว (Histogram / Boxplot)', run: () => { switchTab('eda'); switchEdaGroup('dist'); } },
+    { cat: 'สถิติ EDA', title: '2.2 เทียบ 8 ผลิตภัณฑ์ & ความสัมพันธ์ (Stratified / Heatmap / Scatter)', run: () => { switchTab('eda'); switchEdaGroup('corr'); } },
+    { cat: 'สถิติ EDA', title: '2.3 ข้อมูลว่าง 53 แบบ & ค่าติดลบ -1 วัน', run: () => { switchTab('eda'); switchEdaGroup('anom'); } },
+    { cat: 'ค้นหา', title: '3. ค้นหารายผลิตภัณฑ์ / บริษัท / รัฐ และโหลด CSV', run: () => switchTab('explorer') },
+    { cat: 'คุณภาพ', title: '4. ตารางกระทบยอด 0 Drift และพจนานุกรม 15 คอลัมน์', run: () => switchTab('quality') },
+    { cat: 'ระบบ', title: '5. ทดสอบความเร็ว 3 รอบ และจำลองสถานะ Loading/Empty/Error', run: () => switchTab('guide') },
+    { cat: 'ตัวกรอง', title: 'กรอง: เฉพาะกลุ่ม Credit Reporting (หลัก 71.28%)', run: () => document.querySelector('[data-preset="credit"]')?.click() },
+    { cat: 'ตัวกรอง', title: 'กรอง: เฉพาะเคสตอบล่าช้า (Timely = No · 117,115)', run: () => document.querySelector('[data-preset="late"]')?.click() },
+    { cat: 'ตัวกรอง', title: 'กรอง: เฉพาะช่วงพุ่งสูงปี 2023–2026', run: () => document.querySelector('[data-preset="surge"]')?.click() },
+    { cat: 'ตัวกรอง', title: 'ล้างตัวกรองทั้งหมด (กลับสู่ 19,988,450 แถว)', run: resetAllFilters },
+    { cat: 'มุมมอง', title: 'กางหรือพับกล่องวิเคราะห์ 3 ขั้นใต้กราฟทั้งหมด', run: () => document.getElementById('toggleAllWsnBtn')?.click() },
+    { cat: 'มุมมอง', title: 'พับหรือเปิดแถบ Sidebar ด้านซ้าย', run: () => document.getElementById('sidebarToggleBtn')?.click() },
+    { cat: 'บัญชี', title: 'สลับบัญชีผู้ใช้งาน (judge / analyst)', run: () => openAuthModal('switch') },
+  ];
+}
+
+function wireCommandPalette() {
+  const modal = document.getElementById('commandPaletteModal');
+  const input = document.getElementById('cmdSearchInput');
+  const listEl = document.getElementById('cmdResultsList');
+  if (!modal || !input || !listEl) return;
+  const cmds = buildCommandList();
+
+  const renderCmds = (q = '') => {
+    const term = q.trim().toLowerCase();
+    const matched = term ? cmds.filter((c) => `${c.cat} ${c.title}`.toLowerCase().includes(term)) : cmds;
+    state.cmdSelectedIndex = Math.max(0, Math.min(matched.length - 1, state.cmdSelectedIndex));
+    listEl.innerHTML = matched.length
+      ? matched.map((c, idx) => `
+          <button type="button" class="cmd-item ${idx === state.cmdSelectedIndex ? 'is-selected' : ''}" data-cmd-idx="${idx}">
+            <span>${escHtml(c.title)}</span>
+            <span class="cmd-cat">${escHtml(c.cat)}</span>
+          </button>
+        `).join('')
+      : '<div style="padding:14px; text-align:center; color:var(--text-muted);">ไม่พบคำสั่งที่ตรงกับคำค้นหา</div>';
+    listEl.querySelectorAll('[data-cmd-idx]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const item = matched[parseInt(b.dataset.cmdIdx, 10)];
+        modal.hidden = true;
+        if (item) item.run();
+      });
+    });
+  };
+
+  const openCmd = () => {
+    if (!state.authenticated) return;
+    modal.hidden = false;
+    input.value = '';
+    state.cmdSelectedIndex = 0;
+    renderCmds('');
+    requestAnimationFrame(() => input.focus());
+  };
+
+  document.getElementById('openCmdPaletteBtn')?.addEventListener('click', openCmd);
+  document.getElementById('closeCmdPaletteBtn')?.addEventListener('click', () => { modal.hidden = true; });
+  modal.addEventListener('click', (e) => {
+    if (e.target.id === 'commandPaletteModal') modal.hidden = true;
+  });
+  input.addEventListener('input', () => {
+    state.cmdSelectedIndex = 0;
+    renderCmds(input.value);
+  });
+  input.addEventListener('keydown', (e) => {
+    const items = listEl.querySelectorAll('[data-cmd-idx]');
+    if (e.key === 'ArrowDown' && items.length) {
+      e.preventDefault();
+      state.cmdSelectedIndex = (state.cmdSelectedIndex + 1) % items.length;
+      renderCmds(input.value);
+    } else if (e.key === 'ArrowUp' && items.length) {
+      e.preventDefault();
+      state.cmdSelectedIndex = (state.cmdSelectedIndex - 1 + items.length) % items.length;
+      renderCmds(input.value);
+    } else if (e.key === 'Enter' && items.length) {
+      e.preventDefault();
+      items[state.cmdSelectedIndex]?.click();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (modal.hidden) openCmd();
+      else modal.hidden = true;
+    } else if (e.key === 'Escape' && state.authenticated) {
+      if (!modal.hidden) modal.hidden = true;
+      closeChartFocus();
+    }
+  });
+}
 
 function setBackgroundInert(locked) {
   LOCK_SELECTORS.forEach((sel) => {

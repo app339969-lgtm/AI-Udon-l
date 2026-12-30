@@ -953,13 +953,13 @@ th.sortable:hover {
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1180px) {
+@media screen and (max-width: 1180px) {
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .filter-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 820px) {
+@media screen and (max-width: 820px) {
   .grid-2, .grid-3, .wsn-box, .insight-grid {
     grid-template-columns: 1fr;
   }

@@ -351,25 +351,80 @@
       color: #ffffff;
     }
 
-    @media (max-width: 900px) {
+    @media screen and (max-width: 900px) {
       .slide { padding: 24px 20px; aspect-ratio: auto !important; min-height: auto !important; }
       .slide-grid-2, .slide-kpi-row { grid-template-columns: 1fr; }
     }
 
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+
     @media print {
-      body { background: #ffffff !important; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        width: 13.333in !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
       .deck-topbar, .deck-progress-rail, .notes-panel, .slide-strip-bar { display: none !important; }
-      .deck-stage { margin: 0; padding: 0; gap: 0; max-width: none; }
+      .deck-stage {
+        width: 13.333in !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
       .slide {
         display: flex !important;
-        box-shadow: none;
-        border: 1px solid #cbd5e1;
-        border-radius: 0;
-        min-height: 94vh;
+        width: 13.333in !important;
+        height: 7.5in !important;
+        min-height: 7.5in !important;
+        max-height: 7.5in !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 28px 44px 22px !important;
+        margin: 0 !important;
         aspect-ratio: auto !important;
-        page-break-after: always;
-        break-after: page;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
       }
+      .slide:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .slide-kpi-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px !important;
+      }
+      .slide-kpi-row.two-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .slide-grid-2 {
+        grid-template-columns: 1.15fr 0.85fr !important;
+        gap: 22px !important;
+        align-items: center !important;
+      }
+      .slide-title { font-size: 1.56rem !important; margin-bottom: 6px !important; }
+      .slide.hero-slide .slide-title { font-size: 1.88rem !important; }
+      .slide-lead { font-size: 0.98rem !important; margin-bottom: 8px !important; }
+      .slide-kpi .num { font-size: 1.52rem !important; }
+      .slide-chart { height: 325px !important; }
+      .slide-bullets { gap: 9px !important; font-size: 0.94rem !important; }
+      .slide-bullets li { padding: 8px 12px 8px 34px !important; }
+      .slide table th, .slide table td { padding: 8px 10px !important; font-size: 0.86rem !important; }
+      .slide-foot { margin-top: 8px !important; padding-top: 8px !important; font-size: 0.74rem !important; }
     }
   </style>
 </head>
@@ -389,6 +444,7 @@
       <button type="button" class="btn btn-outline btn-sm" id="prevSlideBtn">← ก่อนหน้า</button>
       <span class="mono" style="font-size:0.84rem; font-weight:700;" id="slideCounter">1 / 15</span>
       <button type="button" class="btn btn-outline btn-sm" id="nextSlideBtn">ถัดไป →</button>
+      <a class="btn btn-outline btn-sm" href="P04_Presentation_16x9.pdf" download="P04_Presentation_16x9.pdf">ดาวน์โหลด PDF (16:9)</a>
       <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">พิมพ์ / PDF</button>
     </div>
   </header>
@@ -613,28 +669,28 @@
     </section>
 
     <!-- Slide 8: Dashboard & Performance Architecture -->
-    <section class="slide" data-slide="8" data-note="ด้านระบบเว็บครับ เรายุบไฟล์ 6.07 GB ผ่าน Streaming Cube เหลือเพียง 640 KB ทำให้เปิดเว็บจริงบน Chrome ใช้เวลา 355.4 ms และกรองข้อมูลเพียง 62.6 ms พร้อมโหมดออฟไลน์ 100% ครับ">
+    <section class="slide" data-slide="8" data-note="ด้านระบบเว็บครับ เรายุบไฟล์ 6.07 GB ผ่าน Streaming Cube เหลือเพียง 640 KB ทำให้เปิดเว็บจริงบน Chrome ใช้เวลา 434.8 ms และกรองข้อมูลเพียง 54.6 ms พร้อมโหมดออฟไลน์ 100% ครับ">
       <div>
         <div class="slide-top-meta">
           <span class="slide-kicker">ช่วงที่ 3 · ระบบสื่อสารและประสิทธิภาพ (Dashboard &amp; Speed — 3.5.5 / 3.5.6)</span>
           <span class="badge badge-pass">Chrome E2E PASS</span>
         </div>
-        <h2 class="slide-title">Pre-Aggregated Cubes ลด 6.07 GB เหลือ 640 KB ทำให้เว็บโหลด 355 ms และกรองใน 63 ms</h2>
+        <h2 class="slide-title">Pre-Aggregated Cubes ลด 6.07 GB เหลือ 640 KB ทำให้เว็บโหลด 435 ms และกรองใน 55 ms</h2>
       </div>
       <div class="slide-body">
         <div class="slide-grid-2">
           <div class="slide-chart-card"><div id="slideChartPerf" class="slide-chart"></div></div>
           <div style="display:flex; flex-direction:column; gap:12px;">
-            <div class="slide-kpi-row" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+            <div class="slide-kpi-row two-col" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
               <div class="slide-kpi" style="border-top-color:var(--emerald);">
                 <div class="kpi-label">A: โหลดหน้าแรก (Cold)</div>
-                <div class="num mono">355.4 ms</div>
-                <div class="kpi-meta">เกณฑ์ ≤ 3,000 ms (เร็วกว่า 8.4x)</div>
+                <div class="num mono">434.8 ms</div>
+                <div class="kpi-meta">เกณฑ์ ≤ 3,000 ms (เร็วกว่า 6.9x)</div>
               </div>
               <div class="slide-kpi" style="border-top-color:var(--emerald);">
                 <div class="kpi-label">B: ตอบสนองตัวกรอง</div>
-                <div class="num mono">62.6 ms</div>
-                <div class="kpi-meta">เกณฑ์ ≤ 1,000 ms (เร็วกว่า 16x)</div>
+                <div class="num mono">54.6 ms</div>
+                <div class="kpi-meta">เกณฑ์ ≤ 1,000 ms (เร็วกว่า 18.3x)</div>
               </div>
             </div>
             <ul class="slide-bullets">
@@ -719,7 +775,7 @@
             <strong>ขั้นตอนสาธิตสดบนหน้าเว็บ:</strong><br/><br/>
             1. ทดสอบตัวกรองหลายมิติและ Preset ≤ 3 คลิก<br/>
             2. ทดสอบ Export CSV (UTF-8 BOM)<br/>
-            3. ทดสอบ Benchmark 3 รอบ (A = 355 ms / B = 63 ms)<br/><br/>
+            3. ทดสอบ Benchmark 3 รอบ (A ≈ 0.43s / B ≈ 0.05s)<br/><br/>
             <a class="btn btn-primary btn-sm" href="index.html">เปิดแดชบอร์ดสาธิตสด →</a>
           </div>
         </div>
@@ -1017,7 +1073,7 @@
 
         initChart('slideChartStrat', {
           animationDuration: 200,
-          grid: { left: 52, right: 16, top: 24, bottom: 66 },
+          grid: { left: 66, right: 16, top: 24, bottom: 72 },
           tooltip: {
             trigger: 'axis',
             formatter: (params) => {
@@ -1045,7 +1101,7 @@
         d.core_cube.forEach(r => { for (let b = 0; b < 14; b++) bins[b] += r[13 + b]; });
         initChart('slideChartHist', {
           animationDuration: 200,
-          grid: { left: 58, right: 18, top: 24, bottom: 54 },
+          grid: { left: 58, right: 18, top: 38, bottom: 54 },
           tooltip: { trigger: 'axis' },
           xAxis: { type: 'category', data: d.dictionaries.hist_bins, axisLabel: { rotate: 26, color: '#0f172a', fontSize: 10 } },
           yAxis: { type: 'value', name: 'log10', axisLabel: { color: '#475569', formatter: v => '10^' + v }, splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
@@ -1069,9 +1125,9 @@
             label: { show: true, position: 'right', formatter: '{c} ms', color: '#0f172a', fontWeight: 700 },
             data: [
               { value: 1000, itemStyle: { color: '#cbd5e1', borderRadius: [0, 6, 6, 0] } },
-              { value: 62.6, itemStyle: { color: '#059669', borderRadius: [0, 6, 6, 0] } },
+              { value: 54.6, itemStyle: { color: '#059669', borderRadius: [0, 6, 6, 0] } },
               { value: 3000, itemStyle: { color: '#cbd5e1', borderRadius: [0, 6, 6, 0] } },
-              { value: 355.4, itemStyle: { color: '#2563eb', borderRadius: [0, 6, 6, 0] } },
+              { value: 434.8, itemStyle: { color: '#2563eb', borderRadius: [0, 6, 6, 0] } },
             ]
           }]
         });

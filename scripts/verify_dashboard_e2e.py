@@ -354,6 +354,8 @@ def run_e2e() -> dict:
                     overflow_1920 = cdp.eval_js("document.documentElement.scrollWidth > window.innerWidth")
                     assert not overflow_1366, "Horizontal overflow detected at 1366x768"
                     assert not overflow_1920, "Horizontal overflow detected at 1920x1080"
+                    pdf_btn_idx = cdp.eval_js("Boolean(document.querySelector('a[href=\"P04_Presentation_16x9.pdf\"]'))")
+                    assert pdf_btn_idx, "Missing PDF download button on index.html"
             finally:
                 cdp.close()
 
@@ -364,6 +366,8 @@ def run_e2e() -> dict:
             cdp_slides.call("Runtime.enable")
             cdp_slides.call("Page.navigate", {"url": f"{base_url}/slides.html"})
             wait_until(cdp_slides, "window.__slidesReady === true", timeout=10.0)
+            pdf_btn_slides = cdp_slides.eval_js("Boolean(document.querySelector('a[href=\"P04_Presentation_16x9.pdf\"]'))")
+            assert pdf_btn_slides, "Missing PDF download button on slides.html"
             cdp_slides.eval_js("document.getElementById('nextSlideBtn').click()")
             assert cdp_slides.eval_js("document.getElementById('slideCounter').textContent") == "2 / 15"
             cdp_slides.eval_js("document.getElementById('toggleNotesBtn').click()")
@@ -377,6 +381,11 @@ def run_e2e() -> dict:
             assert all(c and c[0] > 0 and c[1] > 0 for c in slide_canvases), f"Broken slide canvas: {slide_canvases}"
         finally:
             cdp_slides.close()
+
+        with urllib.request.urlopen(f"{base_url}/P04_Presentation_16x9.pdf", timeout=5) as pdf_resp:
+            assert pdf_resp.status == 200
+            pdf_head = pdf_resp.read(8)
+            assert pdf_head.startswith(b"%PDF-"), "Served file is not valid PDF"
 
         assert not console_errors, f"Console errors: {console_errors}"
         assert not failed_requests, f"Failed network requests: {failed_requests}"

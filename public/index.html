@@ -6,6 +6,10 @@
   <title>รายการที่ 59 | แดชบอร์ดวิเคราะห์ข้อมูล CFPB P04 (19,988,450 แถว)</title>
   <meta name="description" content="ระบบวิเคราะห์และสื่อสารข้อมูลชุด P04: CFPB Consumer Complaint Database ครบถ้วน 19,988,450 แถว 15 คอลัมน์ แบบ Lossless 100% ตามเกณฑ์การแข่งขันรายการที่ 59 ระดับ ปวช." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232563eb'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-size='28' font-weight='bold'>59</text></svg>" />
+  <!-- Non-blocking typography polish (instant system fallback when offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/styles.css" />
   <script src="vendor/echarts.min.js" defer></script>
   <script src="js/app.js" type="module" defer></script>
@@ -26,25 +30,49 @@
       </div>
 
       <div class="topbar-actions no-print">
-        <span class="role-pill" id="activeRolePill">บัญชี: คณะกรรมการตัดสิน (judge)</span>
+        <span class="role-pill" id="activeRolePill">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          บัญชี: คณะกรรมการตัดสิน (judge)
+        </span>
         <button type="button" class="btn btn-outline btn-sm" id="openAccountModalBtn">สลับบัญชีทดสอบ</button>
-        <a class="btn btn-outline btn-sm" href="slides.html">สไลด์นำเสนอ (Day 2)</a>
-        <button type="button" class="btn btn-primary btn-sm" id="printPageBtn">พิมพ์ / บันทึก PDF</button>
+        <a class="btn btn-outline btn-sm" href="slides.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          สไลด์นำเสนอ (Day 2)
+        </a>
+        <button type="button" class="btn btn-primary btn-sm" id="printPageBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          พิมพ์ / PDF
+        </button>
       </div>
     </div>
 
     <nav class="nav-wrap no-print" aria-label="เมนูหลัก">
       <div class="container nav-tabs" role="tablist">
-        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="overview" type="button">1. ภาพรวมและข้อค้นพบ</button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-tab="eda" type="button">2. สถิติเชิงสำรวจและการกระจาย</button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-tab="explorer" type="button">3. เจาะลึกข้อมูลและส่งออก</button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-tab="quality" type="button">4. คุณภาพข้อมูลและพจนานุกรม</button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-tab="guide" type="button">5. คู่มือและวัดความเร็ว</button>
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="overview" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          1. ภาพรวมและข้อค้นพบ
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="eda" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>
+          2. สถิติเชิงสำรวจและการกระจาย
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="explorer" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          3. เจาะลึกข้อมูลและส่งออก
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="quality" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          4. คุณภาพข้อมูลและพจนานุกรม
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="guide" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          5. คู่มือและวัดความเร็ว
+        </button>
       </div>
     </nav>
   </header>
 
-  <!-- Live Performance & System Status Strip (Criteria 3.5.4.2 & 3.5.6) -->
+  <!-- Live Performance & System Status Strip -->
   <div class="status-strip no-print">
     <div class="container status-strip-inner">
       <div class="status-left">
@@ -61,7 +89,7 @@
     </div>
   </div>
 
-  <!-- Sticky Global Filter Bar (Criteria 3.5.3.3.2, 3.5.3.3.4, 3.5.4.1.2, 3.5.4.3.3) -->
+  <!-- Sticky Global Filter Bar -->
   <section class="filter-bar no-print" id="globalFilterBar" aria-label="ตัวกรองข้อมูลหลัก">
     <div class="container filter-inner">
       <div class="filter-controls">
@@ -110,7 +138,6 @@
 
   <!-- Main Content -->
   <main class="container main-content" id="mainContainer">
-    <!-- Global System State Sandbox / Empty Filter Banner -->
     <div id="systemStateContainer" hidden></div>
 
     <!-- ==================== TAB 1: OVERVIEW & INSIGHTS ==================== -->
@@ -128,36 +155,70 @@
         </div>
       </div>
 
-      <!-- 5 KPI Cards -->
+      <!-- 5 Executive KPI Cards with SVG Icons & Progress Meters -->
       <div class="kpi-grid">
         <article class="kpi-card accent-blue">
-          <div class="kpi-label">จำนวนข้อร้องเรียน (Complaints)</div>
+          <div class="kpi-top">
+            <div class="kpi-label">จำนวนข้อร้องเรียน (Complaints)</div>
+            <div class="kpi-icon blue" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+          </div>
           <div class="kpi-value" id="kpiTotalComplaints">19,988,450</div>
+          <div class="kpi-meter"><div class="kpi-meter-fill" id="kpiShareBar" style="width:100%"></div></div>
           <div class="kpi-meta" id="kpiTotalShare">100.00% ของฐานข้อมูลทั้งหมด (19,988,450 แถว)</div>
         </article>
+
         <article class="kpi-card accent-emerald">
-          <div class="kpi-label">อัตราตอบกลับทันเวลา (Timely %)</div>
+          <div class="kpi-top">
+            <div class="kpi-label">อัตราตอบกลับทันเวลา (Timely %)</div>
+            <div class="kpi-icon emerald" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+          </div>
           <div class="kpi-value" id="kpiTimelyPct">99.41%</div>
+          <div class="kpi-meter"><div class="kpi-meter-fill emerald" id="kpiTimelyBar" style="width:99.41%"></div></div>
           <div class="kpi-meta" id="kpiTimelyDetail">Yes: 19,871,335 | ล่าช้า (No): 117,115</div>
         </article>
+
         <article class="kpi-card accent-blue">
-          <div class="kpi-label">เวลาส่งต่อเรื่อง (processing_days)</div>
+          <div class="kpi-top">
+            <div class="kpi-label">เวลาส่งต่อเรื่อง (processing_days)</div>
+            <div class="kpi-icon blue" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+          </div>
           <div class="kpi-value" id="kpiProcDays">0.58 / 0 วัน</div>
+          <div class="kpi-meter"><div class="kpi-meter-fill" style="width:94.22%"></div></div>
           <div class="kpi-meta" id="kpiProcDetail">เฉลี่ย 0.58 วัน · มัธยฐาน 0 วัน · P95 = 1 วัน</div>
         </article>
+
         <article class="kpi-card accent-amber">
-          <div class="kpi-label">ความผิดปกติ &amp; ส่งต่อเกิน 30 วัน</div>
+          <div class="kpi-top">
+            <div class="kpi-label">ส่งต่อ &gt; 30 วัน / เวลาติดลบ</div>
+            <div class="kpi-icon amber" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+          </div>
           <div class="kpi-value" id="kpiAnomalies">99,798 / 7,050</div>
+          <div class="kpi-meter"><div class="kpi-meter-fill amber" id="kpiAnomalyBar" style="width:12%"></div></div>
           <div class="kpi-meta" id="kpiAnomaliesDetail">&gt;30 วัน: 0.50% | &lt;0 วัน (-1 วัน): 0.035%</div>
         </article>
+
         <article class="kpi-card accent-emerald">
-          <div class="kpi-label">ความสมบูรณ์หลังคลีน (Lossless)</div>
+          <div class="kpi-top">
+            <div class="kpi-label">ความสมบูรณ์หลังคลีน (Lossless)</div>
+            <div class="kpi-icon emerald" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+          </div>
           <div class="kpi-value">90.23%</div>
+          <div class="kpi-meter"><div class="kpi-meter-fill emerald" style="width:90.23%"></div></div>
           <div class="kpi-meta">PK (Complaint ID) ไม่ซ้ำ 100.00% · ส่วนต่าง 0 แถว</div>
         </article>
       </div>
 
-      <!-- Row 1 Charts: Trend Line + Top Products -->
+      <!-- Row 1 Charts -->
       <div class="grid-2">
         <article class="card">
           <div class="card-head">
@@ -178,7 +239,7 @@
           <div class="card-head">
             <div>
               <h3 class="card-title">Top 10 ผลิตภัณฑ์ทางการเงินที่ถูกร้องเรียน</h3>
-              <p class="card-sub">จัดอันดับตามจำนวนเรื่อง (แกนเริ่มที่ 0 · คลิกแท่งเพื่อกรองผลิตภัณฑ์)</p>
+              <p class="card-sub">จัดอันดับตามจำนวนเรื่อง (แกนเริ่มที่ 0 · ชี้เมาส์เพื่อดูชื่อเต็ม · คลิกแท่งเพื่อกรอง)</p>
             </div>
             <span class="badge badge-warn">Class Imbalance สูง</span>
           </div>
@@ -187,7 +248,7 @@
         </article>
       </div>
 
-      <!-- Row 2 Charts: Top Companies + Submitted Via -->
+      <!-- Row 2 Charts -->
       <div class="grid-2">
         <article class="card">
           <div class="card-head">
@@ -195,7 +256,7 @@
               <h3 class="card-title">Top 10 บริษัท/สถาบันการเงินที่ถูกร้องเรียนสูงสุด</h3>
               <p class="card-sub">ไม่รวมกลุ่ม "บริษัทอื่นๆ" เพื่อแสดงผู้ให้บริการรายหลัก · คลิกเพื่อเจาะลึก</p>
             </div>
-            <span class="badge badge-info">จากทั้งหมด 8,283+ แห่ง</span>
+            <span class="badge badge-info">จากทั้งหมด 8,283 แห่ง</span>
           </div>
           <div id="chartCompanies" class="chart-box" aria-label="กราฟแท่งแนวนอนบริษัทที่ถูกร้องเรียนสูงสุด"></div>
           <div class="wsn-box" id="wsnCompanies"></div>
@@ -214,12 +275,12 @@
         </article>
       </div>
 
-      <!-- 4 Actionable Insights + Limitations (Criterion 3.5.2.4) -->
+      <!-- 4 Actionable Insights + Limitations -->
       <article class="card">
         <div class="card-head">
           <div>
             <h3 class="card-title">ข้อค้นพบสำคัญที่นำไปใช้ตัดสินใจได้จริง (4 Insights) และข้อจำกัดของชุดข้อมูล</h3>
-            <p class="card-sub">อ้างอิงตัวเลขที่ตรวจสอบย้อนกลับได้จากทั้ง 19,988,450 แถว (ไม่สรุปเกินหลักฐาน)</p>
+            <p class="section-sub">อ้างอิงตัวเลขที่ตรวจสอบย้อนกลับได้จากทั้ง 19,988,450 แถว (ไม่สรุปเกินหลักฐาน)</p>
           </div>
           <span class="badge badge-pass">ตรวจสอบย้อนกลับได้ 100%</span>
         </div>
@@ -244,7 +305,6 @@
         </div>
       </div>
 
-      <!-- Descriptive Stats Table (Criterion 3.5.2.1.2) -->
       <article class="card">
         <div class="card-head">
           <div>
@@ -277,7 +337,6 @@
         </div>
       </article>
 
-      <!-- Distribution Variable 1: processing_days (Histogram + Boxplot) -->
       <div class="grid-2">
         <article class="card">
           <div class="card-head">
@@ -309,8 +368,7 @@
         </article>
       </div>
 
-      <!-- Distribution Variable 2: received_year Histogram + Stratified Comparison -->
-      <div class="grid-2" style="margin-top:16px;">
+      <div class="grid-2" style="margin-top:18px;">
         <article class="card">
           <div class="card-head">
             <div>
@@ -334,8 +392,7 @@
         </article>
       </div>
 
-      <!-- Relationships: Correlation Heatmap + 2-Variable Scatter Plot -->
-      <div class="grid-2" style="margin-top:16px;">
+      <div class="grid-2" style="margin-top:18px;">
         <article class="card">
           <div class="card-head">
             <div>
@@ -359,8 +416,7 @@
         </article>
       </div>
 
-      <!-- Outliers & Missing Patterns (Criterion 3.5.2.3) -->
-      <div class="grid-2" style="margin-top:16px;">
+      <div class="grid-2" style="margin-top:18px;">
         <article class="card">
           <div class="card-head">
             <div>
@@ -435,7 +491,6 @@
 
         <div id="explorerStatusNote" class="callout callout-info" style="margin-bottom: 12px;"></div>
 
-        <!-- Product Drill-Down Drawer (shows Top Issues & Company Responses when a Product is selected) -->
         <div id="productDrilldownCard" class="callout" style="margin-bottom: 14px;" hidden>
           <div class="toolbar" style="margin-bottom: 8px;">
             <strong id="productDrilldownTitle">รายละเอียดเจาะลึกผลิตภัณฑ์</strong>
@@ -489,7 +544,6 @@
         </div>
       </div>
 
-      <!-- Before-After & Reconciliation (Criteria 3.5.1.1 & 3.5.1.2.4) -->
       <div class="grid-2">
         <article class="card">
           <div class="card-head">
@@ -544,8 +598,7 @@
         </article>
       </div>
 
-      <!-- 15-Column Data Dictionary -->
-      <article class="card" style="margin-top: 16px;">
+      <article class="card" style="margin-top: 18px;">
         <div class="toolbar">
           <div>
             <h3 class="card-title">พจนานุกรมข้อมูลฉบับสมบูรณ์ (15 คอลัมน์ — ตรงข้อมูลจริง 100%)</h3>
@@ -582,7 +635,6 @@
         </div>
       </div>
 
-      <!-- 1-Page Infographic Quick Guide (Criterion 3.5.5) -->
       <article class="card">
         <div class="card-head">
           <div>
@@ -616,13 +668,12 @@
           <div class="step-card">
             <div class="step-num">5</div>
             <strong>ตรวจสไลด์ &amp; ประสิทธิภาพ</strong>
-            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">กดปุ่มทดสอบความเร็ว 3 รอบด้านล่างเพื่อตรวจเกณฑ์ A/B และเปิด <a href="slides.html"><code>slides.html</code></a> ดูสไลด์สรุปพร้อม Q&amp;A</p>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:6px 0 0;">กดปุ่มทดสอบความเร็ว 3 รอบด้านล่างเพื่อตรวจเกณฑ์ A/B และเปิด <a href="slides.html"><code>slides.html</code></a> ดูสไลด์สรุป 16:9 พร้อม Q&amp;A</p>
           </div>
         </div>
       </article>
 
       <div class="grid-2">
-        <!-- 3-Trial Performance Benchmark Console (Criterion 3.5.6) -->
         <article class="card">
           <div class="card-head">
             <div>
@@ -675,13 +726,12 @@
 
           <div class="callout callout-info" style="margin-top:12px;">
             <strong>สถาปัตยกรรมรองรับความเร็ว (3.5.6 เต็ม 5 คะแนน):</strong>
-            (1) <em>Pre-aggregated Exact Cubes:</em> ยุบรวมไฟล์ 6.07 GB (19.99M แถว) ผ่าน Python Streaming 1 รอบเป็น JSON ขนาดกะทัดรัด (~650 KB) โดยไม่สูญเสียความแม่นยำ (0 Drift);
+            (1) <em>Pre-aggregated Exact Cubes:</em> ยุบรวมไฟล์ 6.07 GB (19.99M แถว) ผ่าน Python Streaming 1 รอบเป็น JSON ขนาดกะทัดรัด (~640 KB) โดยไม่สูญเสียความแม่นยำ (0 Drift);
             (2) <em>Local Vendored ECharts &amp; Zero Blocking Gate:</em> โหลด Chart engine จากเครื่องโดยตรงและแสดง KPI ทันทีโดยไม่คอยเครือข่ายภายนอก;
             (3) <em>In-Memory Typed Loop:</em> ตัวกรองทุกตัวคำนวณในหน่วยความจำหลัก &lt; 20 ms และอัปเดตวิดเจ็ตแบบ Batch เพื่อลด Reflow.
           </div>
         </article>
 
-        <!-- Safe System State Tester (Criterion 3.5.4.2) -->
         <article class="card">
           <div class="card-head">
             <div>
@@ -714,7 +764,7 @@
     </section>
   </main>
 
-  <!-- Optional Judge Account Switcher Modal (Criterion 3.5.5) -->
+  <!-- Optional Judge Account Switcher Modal -->
   <div id="accountModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" hidden>
     <div class="modal-card">
       <div class="toolbar" style="margin-bottom: 10px;">

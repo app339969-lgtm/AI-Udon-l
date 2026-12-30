@@ -95,6 +95,47 @@ function shortLabel(str, maxLen = 36) {
   return str.length > maxLen ? str.slice(0, maxLen - 1) + '…' : str;
 }
 
+const AXIS_ALIASES = {
+  'Credit reporting or other personal consumer reports': 'Credit Reporting (หลัก)',
+  'Credit reporting, credit repair services, or other personal consumer reports': 'Credit Reporting & Repair',
+  'Money transfer, virtual currency, or money service': 'Money Transfer / Virtual',
+  'Checking or savings account': 'Checking / Savings',
+  'Credit card or prepaid card': 'Credit / Prepaid Card',
+  'Payday loan, title loan, or personal loan': 'Payday / Personal Loan',
+  'Payday loan, title loan, personal loan, or advance loan': 'Payday / Advance Loan',
+  'Vehicle loan or lease': 'Vehicle Loan / Lease',
+  'TRANSUNION INTERMEDIATE HOLDINGS, INC.': 'TransUnion Holdings',
+  'Experian Information Solutions Inc.': 'Experian Information',
+  'BANK OF AMERICA, NATIONAL ASSOCIATION': 'Bank of America, N.A.',
+  'CAPITAL ONE FINANCIAL CORPORATION': 'Capital One Financial',
+  'WELLS FARGO & COMPANY': 'Wells Fargo & Co.',
+  'JPMORGAN CHASE & CO.': 'JPMorgan Chase & Co.',
+  'CITIBANK, N.A.': 'Citibank, N.A.',
+  'SYNCHRONY FINANCIAL': 'Synchrony Financial',
+  'PORTFOLIO RECOVERY ASSOCIATES INC': 'Portfolio Recovery Assoc.',
+};
+
+function formatAxisAlias(str, maxLen = 24) {
+  if (!str) return '';
+  if (AXIS_ALIASES[str]) return AXIS_ALIASES[str];
+  return shortLabel(str, maxLen);
+}
+
+function formatCompactCount(v) {
+  if (v >= 1e6) return `${(v / 1e6).toFixed(v >= 10e6 ? 1 : 2)}M`;
+  if (v >= 1e3) return `${(v / 1e3).toFixed(0)}K`;
+  return String(v);
+}
+
+const CHART_TOOLTIP_STYLE = {
+  backgroundColor: 'rgba(255, 255, 255, 0.97)',
+  borderColor: '#cbd5e1',
+  borderWidth: 1,
+  padding: [10, 14],
+  textStyle: { color: '#0f172a', fontSize: 12 },
+  extraCssText: 'box-shadow: 0 10px 26px rgba(15,23,42,0.12); border-radius: 10px;',
+};
+
 function csvEscape(val) {
   const s = String(val ?? '');
   if (s.includes(',') || s.includes('"') || s.includes('\n')) {
@@ -417,9 +458,9 @@ function setWsn(containerId, what, soWhat, nowWhat) {
   const el = document.getElementById(containerId);
   if (!el) return;
   el.innerHTML = `
-    <div class="wsn-item wsn-what"><strong>What (สิ่งที่พบ)</strong>${escHtml(what)}</div>
-    <div class="wsn-item wsn-sowhat"><strong>So What (ความหมาย)</strong>${escHtml(soWhat)}</div>
-    <div class="wsn-item wsn-nowwhat"><strong>Now What (แนวทางต่อ)</strong>${escHtml(nowWhat)}</div>
+    <div class="wsn-item wsn-what"><span class="wsn-pill">WHAT · สิ่งที่พบ</span><div>${escHtml(what)}</div></div>
+    <div class="wsn-item wsn-sowhat"><span class="wsn-pill">SO WHAT · ความหมาย</span><div>${escHtml(soWhat)}</div></div>
+    <div class="wsn-item wsn-nowwhat"><span class="wsn-pill">NOW WHAT · แนวทางต่อ</span><div>${escHtml(nowWhat)}</div></div>
   `;
 }
 
@@ -512,10 +553,14 @@ function renderOverview(snap) {
   const share = (snap.totalN / baseRows) * 100;
   document.getElementById('kpiTotalComplaints').textContent = fmtInt(snap.totalN);
   document.getElementById('kpiTotalShare').textContent = `${fmtFloat(share, 2)}% ของทั้งหมด (${fmtInt(baseRows)} แถว)`;
+  const shareBar = document.getElementById('kpiShareBar');
+  if (shareBar) shareBar.style.width = `${Math.max(2, Math.min(100, share))}%`;
 
   document.getElementById('kpiTimelyPct').textContent = snap.totalN ? `${fmtFloat(snap.timelyPct, 2)}%` : '—';
   document.getElementById('kpiTimelyDetail').textContent =
     `Yes: ${fmtInt(snap.yesN)} | ล่าช้า (No): ${fmtInt(snap.noN)}`;
+  const timelyBar = document.getElementById('kpiTimelyBar');
+  if (timelyBar) timelyBar.style.width = `${snap.totalN ? Math.min(100, snap.timelyPct) : 0}%`;
 
   const ps = snap.pdaysStats;
   document.getElementById('kpiProcDays').textContent = snap.totalN
@@ -530,6 +575,8 @@ function renderOverview(snap) {
   document.getElementById('kpiAnomalies').textContent = `${fmtInt(snap.gt30Cnt)} / ${fmtInt(snap.negCnt)}`;
   document.getElementById('kpiAnomaliesDetail').textContent =
     `>30 วัน: ${fmtFloat(gt30Pct, 2)}% | <0 วัน: ${fmtFloat(negPct, 3)}%`;
+  const anomBar = document.getElementById('kpiAnomalyBar');
+  if (anomBar) anomBar.style.width = `${snap.totalN ? Math.min(100, Math.max(4, (gt30Pct + negPct) * 8)) : 0}%`;
 
   // 1. Trend Chart (Yearly filtered OR Monthly 181 months)
   const years = state.data.dictionaries.years;
@@ -554,7 +601,7 @@ function renderOverview(snap) {
 
     chTrend.setOption({
       animationDuration: 200,
-      tooltip: { trigger: 'axis', valueFormatter: (v) => `${fmtInt(v)} เรื่อง` },
+      tooltip: { ...CHART_TOOLTIP_STYLE, trigger: 'axis', valueFormatter: (v) => `${fmtInt(v)} เรื่อง` },
       grid: { left: 68, right: 24, top: 36, bottom: 36 },
       xAxis: { type: 'category', data: xCats, axisLabel: { color: PALETTE.muted } },
       yAxis: {
@@ -565,16 +612,21 @@ function renderOverview(snap) {
           color: PALETTE.muted,
           formatter: (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
         },
-        splitLine: { lineStyle: { color: PALETTE.grid } },
+        splitLine: { lineStyle: { color: PALETTE.grid, type: 'dashed' } },
       },
       series: [{
         name: 'จำนวนข้อร้องเรียน',
         type: 'line',
-        smooth: 0.2,
+        smooth: 0.24,
         symbolSize: state.trendMode === 'monthly' ? 3 : 7,
         lineStyle: { width: 3, color: PALETTE.blue },
-        itemStyle: { color: PALETTE.blue },
-        areaStyle: { color: PALETTE.blueSoft },
+        itemStyle: { color: PALETTE.blue, borderWidth: 2, borderColor: '#ffffff' },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(37, 99, 235, 0.28)' },
+            { offset: 1, color: 'rgba(37, 99, 235, 0.02)' },
+          ]),
+        },
         data: yVals,
       }],
     }, true);
@@ -622,6 +674,7 @@ function renderOverview(snap) {
     chProd.setOption({
       animationDuration: 200,
       tooltip: {
+        ...CHART_TOOLTIP_STYLE,
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
         formatter: (items) => {
@@ -632,7 +685,7 @@ function renderOverview(snap) {
           return `<strong>${escHtml(rec.name)}</strong><br/>จำนวน: ${fmtInt(rec.n)} เรื่อง (${fmtFloat(pct, 2)}%)<br/>ตอบทันเวลา: ${fmtFloat(tPct, 2)}%`;
         },
       },
-      grid: { left: 215, right: 32, top: 14, bottom: 34 },
+      grid: { left: 175, right: 56, top: 14, bottom: 34 },
       xAxis: {
         type: 'value',
         min: 0,
@@ -640,18 +693,32 @@ function renderOverview(snap) {
           color: PALETTE.muted,
           formatter: (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
         },
-        splitLine: { lineStyle: { color: PALETTE.grid } },
+        splitLine: { lineStyle: { color: PALETTE.grid, type: 'dashed' } },
       },
       yAxis: {
         type: 'category',
-        data: rev.map((r) => shortLabel(r.name, 28)),
-        axisLabel: { color: PALETTE.text, fontSize: 11 },
+        data: rev.map((r) => formatAxisAlias(r.name, 22)),
+        axisLabel: { color: PALETTE.text, fontSize: 11, fontWeight: 500 },
       },
       series: [{
         type: 'bar',
+        showBackground: true,
+        backgroundStyle: { color: '#f1f5f9', borderRadius: [0, 6, 6, 0] },
+        label: {
+          show: true,
+          position: 'right',
+          color: PALETTE.muted,
+          fontSize: 10.5,
+          formatter: (p) => formatCompactCount(p.value),
+        },
         data: rev.map((r, i) => ({
           value: r.n,
-          itemStyle: { color: i === rev.length - 1 ? PALETTE.blue : '#60a5fa', borderRadius: [0, 4, 4, 0] },
+          itemStyle: {
+            color: i === rev.length - 1
+              ? new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: '#2563eb' }, { offset: 1, color: '#4f46e5' }])
+              : '#60a5fa',
+            borderRadius: [0, 6, 6, 0],
+          },
         })),
       }],
     }, true);
@@ -692,6 +759,7 @@ function renderOverview(snap) {
     chComp.setOption({
       animationDuration: 200,
       tooltip: {
+        ...CHART_TOOLTIP_STYLE,
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
         formatter: (items) => {
@@ -701,7 +769,7 @@ function renderOverview(snap) {
           return `<strong>${escHtml(rec.name)}</strong><br/>จำนวน: ${fmtInt(rec.n)} เรื่อง (${fmtFloat(pct, 2)}%)<br/>ตอบทันเวลา: ${fmtFloat(tPct, 2)}%`;
         },
       },
-      grid: { left: 215, right: 32, top: 14, bottom: 34 },
+      grid: { left: 175, right: 56, top: 14, bottom: 34 },
       xAxis: {
         type: 'value',
         min: 0,
@@ -709,18 +777,32 @@ function renderOverview(snap) {
           color: PALETTE.muted,
           formatter: (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v),
         },
-        splitLine: { lineStyle: { color: PALETTE.grid } },
+        splitLine: { lineStyle: { color: PALETTE.grid, type: 'dashed' } },
       },
       yAxis: {
         type: 'category',
-        data: revC.map((r) => shortLabel(r.name, 26)),
-        axisLabel: { color: PALETTE.text, fontSize: 11 },
+        data: revC.map((r) => formatAxisAlias(r.name, 22)),
+        axisLabel: { color: PALETTE.text, fontSize: 11, fontWeight: 500 },
       },
       series: [{
         type: 'bar',
+        showBackground: true,
+        backgroundStyle: { color: '#f1f5f9', borderRadius: [0, 6, 6, 0] },
+        label: {
+          show: true,
+          position: 'right',
+          color: PALETTE.muted,
+          fontSize: 10.5,
+          formatter: (p) => formatCompactCount(p.value),
+        },
         data: revC.map((r, i) => ({
           value: r.n,
-          itemStyle: { color: i >= revC.length - 3 ? PALETTE.emerald : '#34d399', borderRadius: [0, 4, 4, 0] },
+          itemStyle: {
+            color: i >= revC.length - 3
+              ? new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: '#059669' }, { offset: 1, color: '#10b981' }])
+              : '#34d399',
+            borderRadius: [0, 6, 6, 0],
+          },
         })),
       }],
     }, true);
@@ -755,7 +837,7 @@ function renderOverview(snap) {
       .filter((x) => x.n > 0);
     chChan.setOption({
       animationDuration: 200,
-      tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+      tooltip: { ...CHART_TOOLTIP_STYLE, trigger: 'axis', axisPointer: { type: 'cross' } },
       legend: { bottom: 0, textStyle: { color: PALETTE.text } },
       grid: { left: 66, right: 62, top: 36, bottom: 52 },
       xAxis: { type: 'category', data: rowsV.map((r) => r.name), axisLabel: { color: PALETTE.text } },
@@ -1063,8 +1145,8 @@ function renderEda(snap) {
       grid: { left: 56, right: 16, top: 36, bottom: 72 },
       xAxis: {
         type: 'category',
-        data: top8.map((r) => `${shortLabel(r.name, 16)}\n(n=${r.n >= 1e6 ? (r.n / 1e6).toFixed(1) + 'M' : (r.n / 1e3).toFixed(0) + 'K'})`),
-        axisLabel: { color: PALETTE.text, rotate: 24, fontSize: 10 },
+        data: top8.map((r) => `${formatAxisAlias(r.name, 16)}\n(n=${r.n >= 1e6 ? (r.n / 1e6).toFixed(1) + 'M' : (r.n / 1e3).toFixed(0) + 'K'})`),
+        axisLabel: { color: PALETTE.text, rotate: 22, fontSize: 10 },
       },
       yAxis: {
         type: 'value',
@@ -1145,6 +1227,7 @@ function renderEda(snap) {
     chScat.setOption({
       animationDuration: 200,
       tooltip: {
+        ...CHART_TOOLTIP_STYLE,
         trigger: 'item',
         formatter: (p) => {
           const d = p.data.raw;

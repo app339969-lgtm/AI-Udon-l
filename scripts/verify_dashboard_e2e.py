@@ -357,16 +357,21 @@ def run_e2e() -> dict:
             finally:
                 cdp.close()
 
-        # 2. Verify slides.html
+        # 2. Verify slides.html (16:9 Presenter Stage + View-All + Notes + 5 Charts)
         cdp_slides = open_new_tab(cdp_port, "about:blank")
         try:
             cdp_slides.call("Page.enable")
             cdp_slides.call("Runtime.enable")
             cdp_slides.call("Page.navigate", {"url": f"{base_url}/slides.html"})
-            wait_until(cdp_slides, "document.querySelectorAll('.slide').length === 15", timeout=10.0)
+            wait_until(cdp_slides, "window.__slidesReady === true", timeout=10.0)
+            cdp_slides.eval_js("document.getElementById('nextSlideBtn').click()")
+            assert cdp_slides.eval_js("document.getElementById('slideCounter').textContent") == "2 / 15"
+            cdp_slides.eval_js("document.getElementById('toggleNotesBtn').click()")
+            assert cdp_slides.eval_js("document.getElementById('notesPanel').hidden") is False
+            cdp_slides.eval_js("document.getElementById('toggleDeckModeBtn').click()")
             time.sleep(0.25)
             slide_canvases = cdp_slides.eval_js(
-                "['slideChartTrend','slideChartProducts','slideChartStrat','slideChartHist']"
+                "['slideChartTrend','slideChartProducts','slideChartStrat','slideChartHist','slideChartPerf']"
                 ".map(id => { const c = document.querySelector('#'+id+' canvas'); return c ? [c.width, c.height] : null; })"
             )
             assert all(c and c[0] > 0 and c[1] > 0 for c in slide_canvases), f"Broken slide canvas: {slide_canvases}"
